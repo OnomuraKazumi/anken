@@ -73,6 +73,7 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 .ov{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-start;justify-content:center;padding:6vh 16px;z-index:9;overflow:auto}
 .ov.show{display:flex}
 .dlg{background:var(--card);border-radius:16px;padding:24px;width:min(520px,100%);box-shadow:0 20px 60px rgb(0 0 0/.3)}.dlg.wide{width:min(860px,100%)}
+button:disabled{opacity:.45;cursor:not-allowed}
 .imp{display:flex;flex-direction:column;gap:12px;grid-column:1/-1}.imp .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.imp input[type=file]{min-height:44px;padding:8px;border:1px dashed var(--line);border-radius:10px;width:100%;background:var(--bg)}.imp .pv{max-height:44vh;overflow:auto;border:1px solid var(--line);border-radius:10px}.imp .pv table{font-size:14px}.imp .pv td,.imp .pv th{padding:6px 10px}.imp .sum{font-size:14px}.imp .bad{color:var(--mag)}.imp .skip{color:var(--soft)}.imp .good{color:light-dark(#1b7a4a,#5fd39a)}.imp code{white-space:nowrap;background:var(--line);padding:1px 6px;border-radius:5px;font-size:13px}
 .dlg h2{margin:0 0 14px;font-size:22px}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -260,7 +261,7 @@ function vEng(){
 /* ---------- dialogs ---------- */
 let onSave=null;
 let nextToast=null;
-function openDlg(title,html,fn,okText){$('.dlg').classList.remove('wide');$('#ok').hidden=false;$('#dlgT').textContent=title;$('#fields').innerHTML=html;$('#ferr').textContent='';$('#ok').textContent=okText||'保存';onSave=fn;$('#ov').classList.add('show');setTimeout(()=>{const f=$('#fields input,#fields select');f&&f.focus()},30)}
+function openDlg(title,html,fn,okText){$('.dlg').classList.remove('wide');$('#ok').hidden=false;$('#ok').disabled=false;$('#dlgT').textContent=title;$('#fields').innerHTML=html;$('#ferr').textContent='';$('#ok').textContent=okText||'保存';onSave=fn;$('#ov').classList.add('show');setTimeout(()=>{const f=$('#fields input,#fields select');f&&f.focus()},30)}
 function closeDlg(){$('#ov').classList.remove('show');onSave=null}
 const fld=(id,label,type,val,x)=>{x=x||{};return '<label'+(x.w?' class="w"':'')+'>'+label+(type==='textarea'?'<textarea id="'+id+'" rows="2">'+esc(val)+'</textarea>':'<input id="'+id+'" type="'+type+'" value="'+esc(val)+'"'+(x.ph?' placeholder="'+x.ph+'"':'')+(x.ac?' autocomplete="'+x.ac+'"':'')+(type==='number'?' min="0" step="1000" inputmode="numeric"':'')+'>')+'</label>'};
 function projDlg(p){
@@ -285,7 +286,7 @@ function engDlg(e){
   openDlg(e.id?'エンジニアを編集':'エンジニアを登録',fld('fNm','氏名 *','text',e.name,{w:1})+fld('fR','役割・スキル','text',e.role,{w:1,ph:'例: バックエンド / Go'}),
     async()=>{const o={name:$('#fNm').value.trim(),role:$('#fR').value.trim()};if(!o.name)return '氏名を入力してください';await save('engineers',e.id,o)});
 }
-function confirmDlg(msg,fn){openDlg('確認','<p class="w" style="margin:0">'+esc(msg)+'</p>',fn,'削除する')}
+function confirmDlg(msg,fn){openDlg('確認','<p class="w" style="margin:0">'+esc(msg)+'</p>',async()=>{const r=await fn();if(!r)nextToast='削除しました';return r},'削除する')}
 function pwDlg(title){
   openDlg(title||'パスワード変更',fld('cN','新しいパスワード（8文字以上）','password','',{w:1,ac:'new-password'})+fld('cN2','新しいパスワード（確認）','password','',{w:1,ac:'new-password'}),async()=>{
     const n=$('#cN').value;
