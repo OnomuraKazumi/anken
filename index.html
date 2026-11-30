@@ -72,7 +72,8 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 .banner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--mag) 10%,transparent);border-radius:10px;padding:8px 14px;font-size:14px;margin-bottom:16px}
 .ov{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-start;justify-content:center;padding:6vh 16px;z-index:9;overflow:auto}
 .ov.show{display:flex}
-.dlg{background:var(--card);border-radius:16px;padding:24px;width:min(520px,100%);box-shadow:0 20px 60px rgb(0 0 0/.3)}
+.dlg{background:var(--card);border-radius:16px;padding:24px;width:min(520px,100%);box-shadow:0 20px 60px rgb(0 0 0/.3)}.dlg.wide{width:min(860px,100%)}
+.imp{display:flex;flex-direction:column;gap:12px;grid-column:1/-1}.imp .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.imp input[type=file]{min-height:44px;padding:8px;border:1px dashed var(--line);border-radius:10px;width:100%;background:var(--bg)}.imp .pv{max-height:44vh;overflow:auto;border:1px solid var(--line);border-radius:10px}.imp .pv table{font-size:14px}.imp .pv td,.imp .pv th{padding:6px 10px}.imp .sum{font-size:14px}.imp .bad{color:var(--mag)}.imp .skip{color:var(--soft)}.imp .good{color:light-dark(#1b7a4a,#5fd39a)}.imp code{white-space:nowrap;background:var(--line);padding:1px 6px;border-radius:5px;font-size:13px}
 .dlg h2{margin:0 0 14px;font-size:22px}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .f label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--soft)}
@@ -226,7 +227,7 @@ function render(){
 }
 const add=t=>'<button class="pri" data-a="'+t+'">＋ '+(t==='newP'?'案件を登録':'エンジニアを登録')+'</button>';
 function vMonth(){
-  if(!E.length)return '<div class="empty">まずエンジニアを登録してください。<br><br>'+add('newE')+'</div>';
+  if(!E.length)return '<div class="empty">まずエンジニアを登録してください。<br><br>'+add('newE')+' <button class="ghost" data-a="impE">CSVで一括登録</button> <button class="ghost" data-a="impP">案件CSVから登録</button></div>';
   const rows=E.map(e=>{const ps=P.filter(p=>p.engineerId===e.id&&active(p,cur));return {e,ps,s:ps.reduce((a,p)=>a+(+p.price||0),0)}}).sort((a,b)=>b.s-a.s||b.ps.length-a.ps.length);
   const mx=Math.max(...rows.map(x=>x.s),1),tot=rows.reduce((a,x)=>a+x.s,0);
   return '<div class="tools"><b>'+esc(mLabel(cur))+'の稼働状況</b><span class="sp"></span><button class="ghost" data-a="csv">CSVをダウンロード</button>'+add('newP')+'</div>'+
@@ -237,7 +238,7 @@ function vMonth(){
 function vProjects(){
   const s=q.toLowerCase();
   const list=P.filter(p=>{const st=status(p,cur)[0];return (filt==='all'||(filt==='go'&&st==='稼働中')||(filt==='fut'&&st==='予定')||(filt==='end'&&st==='終了'))&&(!s||[p.title,p.client,engName(p.engineerId),p.note].join(' ').toLowerCase().includes(s))}).sort((a,b)=>(b.start||'').localeCompare(a.start||''));
-  return '<div class="tools"><input id="q" type="search" placeholder="案件名・顧客・担当で検索" aria-label="検索" style="flex:1 1 220px"><select id="flt" aria-label="状態"><option value="all">すべて</option><option value="go">'+esc(mShort(cur))+'に稼働中</option><option value="fut">予定</option><option value="end">終了</option></select>'+add('newP')+'</div>'+
+  return '<div class="tools"><input id="q" type="search" placeholder="案件名・顧客・担当で検索" aria-label="検索" style="flex:1 1 220px"><select id="flt" aria-label="状態"><option value="all">すべて</option><option value="go">'+esc(mShort(cur))+'に稼働中</option><option value="fut">予定</option><option value="end">終了</option></select><button class="ghost" data-a="impP">CSV一括登録</button>'+add('newP')+'</div>'+
   (list.length?'<table class="stack"><thead><tr><th>案件名</th><th>顧客</th><th>担当</th><th class="r">月単価</th><th>期間</th><th>状態</th><th></th></tr></thead><tbody>'+
   list.map(p=>{const st=status(p,cur);return '<tr><td><b>'+esc(p.title)+'</b>'+(p.note?'<div class="sub">'+esc(p.note)+'</div>':'')+'</td><td>'+esc(p.client)+'</td><td>'+esc(engName(p.engineerId))+'</td><td class="r num">'+esc(yen(p.price))+'</td><td class="num">'+esc(p.start)+' 〜 '+esc(p.end||'継続')+'</td><td><span class="tag '+st[1]+'">'+st[0]+'</span></td><td><div class="act"><button class="ghost" data-a="editP" data-id="'+esc(p.id)+'">編集</button><button class="ghost" data-a="delP" data-id="'+esc(p.id)+'">削除</button></div></td></tr>'}).join('')+'</tbody></table>':'<div class="empty">該当する案件はありません。</div>')+
   '<p class="note">状態は表示中の月（'+esc(mLabel(cur))+'）を基準に判定します。終了月が空欄の案件は継続中として毎月計上されます。</p>';
@@ -251,14 +252,15 @@ function vAcct(){
 }
 function vEng(){
   const ms=Array.from({length:6},(_,i)=>addM(cur,i-5));
-  if(!E.length)return '<div class="empty">エンジニアが登録されていません。<br><br>'+add('newE')+'</div>';
-  return '<div class="tools"><b>直近6か月の案件数推移</b><span class="sp"></span>'+add('newE')+'</div><div class="scroll"><table class="mx"><thead><tr><th>エンジニア</th>'+ms.map(m=>'<th style="text-align:center">'+esc(mShort(m))+'</th>').join('')+'<th class="r">6か月売上</th><th></th></tr></thead><tbody>'+
+  if(!E.length)return '<div class="empty">エンジニアが登録されていません。<br><br>'+add('newE')+' <button class="ghost" data-a="impE">CSVで一括登録</button></div>';
+  return '<div class="tools"><b>直近6か月の案件数推移</b><span class="sp"></span><button class="ghost" data-a="impE">CSV一括登録</button>'+add('newE')+'</div><div class="scroll"><table class="mx"><thead><tr><th>エンジニア</th>'+ms.map(m=>'<th style="text-align:center">'+esc(mShort(m))+'</th>').join('')+'<th class="r">6か月売上</th><th></th></tr></thead><tbody>'+
   E.map(e=>{const mine=P.filter(p=>p.engineerId===e.id);let sum=0;return '<tr><td class="who"><b>'+esc(e.name)+'</b><small>'+esc(e.role)+'</small></td>'+ms.map(m=>{const ps=mine.filter(p=>active(p,m));sum+=ps.reduce((a,p)=>a+(+p.price||0),0);const n=ps.length;return '<td class="c num"><span style="background:color-mix(in srgb,var(--brown) '+Math.min(n*22,70)+'%,transparent)">'+n+'</span></td>'}).join('')+'<td class="r num">'+esc(man(sum))+'円</td><td><div class="act"><button class="ghost" data-a="editE" data-id="'+esc(e.id)+'">編集</button><button class="ghost" data-a="delE" data-id="'+esc(e.id)+'">削除</button></div></td></tr>'}).join('')+'</tbody></table></div>';
 }
 
 /* ---------- dialogs ---------- */
 let onSave=null;
-function openDlg(title,html,fn,okText){$('#dlgT').textContent=title;$('#fields').innerHTML=html;$('#ferr').textContent='';$('#ok').textContent=okText||'保存';onSave=fn;$('#ov').classList.add('show');setTimeout(()=>{const f=$('#fields input,#fields select');f&&f.focus()},30)}
+let nextToast=null;
+function openDlg(title,html,fn,okText){$('.dlg').classList.remove('wide');$('#ok').hidden=false;$('#dlgT').textContent=title;$('#fields').innerHTML=html;$('#ferr').textContent='';$('#ok').textContent=okText||'保存';onSave=fn;$('#ov').classList.add('show');setTimeout(()=>{const f=$('#fields input,#fields select');f&&f.focus()},30)}
 function closeDlg(){$('#ov').classList.remove('show');onSave=null}
 const fld=(id,label,type,val,x)=>{x=x||{};return '<label'+(x.w?' class="w"':'')+'>'+label+(type==='textarea'?'<textarea id="'+id+'" rows="2">'+esc(val)+'</textarea>':'<input id="'+id+'" type="'+type+'" value="'+esc(val)+'"'+(x.ph?' placeholder="'+x.ph+'"':'')+(x.ac?' autocomplete="'+x.ac+'"':'')+(type==='number'?' min="0" step="1000" inputmode="numeric"':'')+'>')+'</label>'};
 function projDlg(p){
@@ -293,7 +295,7 @@ function pwDlg(title){
   },'設定する');
 }
 
-$('#form').addEventListener('submit',async ev=>{ev.preventDefault();if(!onSave)return;$('#ok').disabled=true;try{const m=await onSave();if(m)$('#ferr').textContent=m;else{closeDlg();toast('保存しました')}}catch(e){$('#ferr').textContent=errMsg(e)}finally{$('#ok').disabled=false}});
+$('#form').addEventListener('submit',async ev=>{ev.preventDefault();if(!onSave)return;$('#ok').disabled=true;try{const m=await onSave();if(m)$('#ferr').textContent=m;else{closeDlg();toast(nextToast||'保存しました');nextToast=null}}catch(e){$('#ferr').textContent=errMsg(e)}finally{$('#ok').disabled=false}});
 $('#cancel').onclick=closeDlg;
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDlg()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('show'))closeDlg()});
@@ -314,6 +316,9 @@ document.addEventListener('click',e=>{
   },'追加する');
   if(a==='roleA'){const x=A.find(y=>y.email===id);(async()=>{try{await run(sb.from('allowed_emails').update({is_admin:!x.is_admin}).eq('email',id));await load();toast('権限を変更しました')}catch(e){toast(errMsg(e))}})()}
   if(a==='delA')confirmDlg(id+' を利用者から削除します。この人はデータを見られなくなります。',async()=>{await run(sb.from('allowed_emails').delete().eq('email',id));await load()});
+  if(a==='impE')openImport('eng');
+  if(a==='impP')openImport('proj');
+  if(a==='tplE'||a==='tplP')downloadTpl(a==='tplE'?'eng':'proj');
   if(a==='newP')projDlg();
   if(a==='newE')engDlg();
   if(a==='editP')projDlg(P.find(p=>p.id===id));
@@ -326,6 +331,98 @@ document.addEventListener('click',e=>{
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const l=document.createElement('a');l.href=url;l.download='案件サマリ_'+cur+'.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
 });
+
+/* ---------- CSV import ---------- */
+const z2h=v=>String(v??'').replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-0xFEE0)).replace(/　/g,' ').trim();
+const keyName=v=>z2h(v).replace(/\s+/g,'').toLowerCase();
+function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','||c==='\t'&&!t.includes(',')){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f!==''||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>String(x).trim()!==''))}
+function decodeBuf(buf){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf).replace(/^﻿/,'')}catch(_){return new TextDecoder('shift_jis').decode(buf)}}
+const normM=v=>{v=z2h(v);if(!v)return '';const m=v.match(/^(\d{4})\s*[-\/年.]\s*(\d{1,2})/);return m&&+m[2]>=1&&+m[2]<=12?m[1]+'-'+String(+m[2]).padStart(2,'0'):null};
+const normPrice=v=>{v=z2h(v).replace(/[¥￥,，\s円]/g,'');let mul=1;if(/万$/.test(v)){mul=10000;v=v.slice(0,-1)}if(!/^\d+(\.\d+)?$/.test(v))return null;const n=Math.round(Number(v)*mul);return n>0?n:null};
+const COLS={eng:[['name','氏名',['氏名','名前','エンジニア','エンジニア名','name'],1],['role','役割・スキル',['役割','スキル','役割・スキル','role'],0]],
+  proj:[['title','案件名',['案件名','案件','title'],1],['client','顧客',['顧客','顧客名','クライアント','取引先','client'],0],['eng','担当エンジニア',['担当エンジニア','担当','担当者','エンジニア','氏名','engineer'],1],['price','月単価',['月単価','単価','月額','金額','price'],1],['start','開始月',['開始月','開始','start'],1],['end','終了月',['終了月','終了','end'],0],['note','備考',['備考','メモ','note'],0]]};
+const TPL={eng:[['氏名','役割・スキル'],['山田 太郎','バックエンド / Java'],['佐々木 花子','フロントエンド / Vue']],
+  proj:[['案件名','顧客','担当エンジニア','月単価','開始月','終了月','備考'],['基幹システム改修','A商事','山田 太郎','750000','2026-04','',''],['ECサイト保守','B物産','佐々木 花子','300000','2026-10','2027-03','週2日']]};
+function downloadTpl(kind){const csv='﻿'+TPL[kind].map(r=>r.map(v=>'"'+v+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const l=document.createElement('a');l.href=url;l.download=(kind==='eng'?'エンジニア':'案件')+'_一括登録テンプレート.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+let imp=null;
+function openImport(kind){
+  imp={kind,rows:[],ok:0};
+  const cols=COLS[kind].map(c=>'<code>'+c[1]+(c[3]?'*':'')+'</code>').join(' ');
+  openDlg(kind==='eng'?'エンジニアをCSVで一括登録':'案件をCSVで一括登録',
+    '<div class="imp"><p class="sub" style="margin:0">1行目に見出し、2行目以降にデータを入れたCSVを選んでください。列：'+cols+'（*は必須）</p>'+
+    (kind==='proj'?'<p class="sub" style="margin:0">月単価は「750000」「75万」どちらでもOK。月は「2026-04」「2026/4」「2026年4月」の形で入力できます。終了月が空欄なら継続中になります。</p>':'')+
+    '<div class="row"><button type="button" class="ghost" data-a="'+(kind==='eng'?'tplE':'tplP')+'">テンプレートをダウンロード</button>'+
+    (kind==='proj'?'<label style="display:flex;flex-direction:row;align-items:center;gap:8px;font-size:14px;color:inherit"><input type="checkbox" id="impAuto" checked style="width:20px;height:20px;min-height:auto">未登録のエンジニアは自動で登録する</label>':'')+'</div>'+
+    '<input type="file" id="impF" accept=".csv,text/csv" aria-label="CSVファイル"><div id="impR"></div></div>',
+    runImport,'登録する');
+  $('.dlg').classList.add('wide');$('#ok').disabled=true;
+}
+function checkImport(text){
+  const k=imp.kind,rows=parseCSV(text);imp.rows=[];imp.ok=0;
+  if(rows.length<2)return {err:'データの行が見つかりません。1行目に見出し、2行目以降にデータを入れてください。'};
+  const head=rows[0].map(keyName),idx={};
+  for(const [key,label,names,req] of COLS[k]){const i=head.findIndex(h=>names.some(n=>keyName(n)===h));if(i>=0)idx[key]=i;else if(req)return {err:'見出しに「'+label+'」の列が見つかりません。テンプレートと同じ見出しにしてください。'}}
+  const g=(r,key)=>idx[key]===undefined?'':z2h(r[idx[key]]);
+  const engBy=new Map(E.map(e=>[keyName(e.name),e]));const seen=new Set();
+  const auto=k==='proj'&&$('#impAuto')&&$('#impAuto').checked;
+  for(let i=1;i<rows.length;i++){
+    const r=rows[i],o={line:i+1};
+    if(k==='eng'){
+      o.name=g(r,'name');o.role=g(r,'role');o.show=o.name+(o.role?'（'+o.role+'）':'');
+      if(!o.name)o.err='氏名が空欄です';
+      else if(engBy.has(keyName(o.name)))o.skip='すでに登録済み';
+      else if(seen.has(keyName(o.name)))o.skip='ファイル内で重複';
+      seen.add(keyName(o.name));
+    }else{
+      o.title=g(r,'title');o.client=g(r,'client');o.eng=g(r,'eng');o.priceRaw=g(r,'price');o.price=normPrice(o.priceRaw);o.start=normM(g(r,'start'));o.end=normM(g(r,'end'));o.note=g(r,'note');
+      o.show=o.title+' / '+o.eng+' / '+(o.price?yen(o.price):o.priceRaw)+' / '+(o.start||g(r,'start'))+'〜'+(o.end===''?'継続':(o.end||g(r,'end')));
+      const e=engBy.get(keyName(o.eng));o.engineerId=e?e.id:null;
+      const errs=[];
+      if(!o.title)errs.push('案件名が空欄');
+      if(!o.eng)errs.push('担当エンジニアが空欄');else if(!e&&!auto)errs.push('「'+o.eng+'」は未登録のエンジニア');
+      if(!o.price)errs.push('月単価が正しくない');
+      if(!o.start)errs.push('開始月が正しくない');
+      if(o.end===null)errs.push('終了月が正しくない');else if(o.end&&o.start&&o.end<o.start)errs.push('終了月が開始月より前');
+      if(errs.length)o.err=errs.join('、');
+      else{const dk=keyName(o.title)+'|'+keyName(o.eng)+'|'+o.start;
+        if(e&&P.some(p=>keyName(p.title)===keyName(o.title)&&p.engineerId===e.id&&p.start===o.start))o.skip='同じ案件が登録済み';
+        else if(seen.has(dk))o.skip='ファイル内で重複';seen.add(dk);
+        if(!o.skip&&!e)o.newEng=true}
+    }
+    if(!o.err&&!o.skip)imp.ok++;imp.rows.push(o);
+  }
+  return {};
+}
+function showImport(res){
+  const R=$('#impR');if(!R)return;
+  if(res.err){R.innerHTML='<p class="bad" style="margin:0">'+esc(res.err)+'</p>';$('#ok').disabled=true;return}
+  const bad=imp.rows.filter(o=>o.err).length,skip=imp.rows.filter(o=>o.skip).length,newE=new Set(imp.rows.filter(o=>o.newEng&&!o.err&&!o.skip).map(o=>keyName(o.eng))).size;
+  R.innerHTML='<p class="sum" style="margin:0 0 8px">全'+imp.rows.length+'行：<b class="good">登録 '+imp.ok+'件</b>'+(skip?'　<span class="skip">スキップ '+skip+'件</span>':'')+(bad?'　<b class="bad">エラー '+bad+'件（この行は登録されません）</b>':'')+(newE?'　エンジニアを新規登録 '+newE+'名':'')+'</p>'+
+    '<div class="pv"><table><thead><tr><th>行</th><th>内容</th><th>結果</th></tr></thead><tbody>'+
+    imp.rows.slice(0,300).map(o=>'<tr><td class="num">'+o.line+'</td><td>'+esc(o.show)+'</td><td>'+(o.err?'<span class="bad">'+esc(o.err)+'</span>':o.skip?'<span class="skip">スキップ（'+esc(o.skip)+'）</span>':'<span class="good">登録'+(o.newEng?'（エンジニアも新規登録）':'')+'</span>')+'</td></tr>').join('')+
+    '</tbody></table></div>'+(imp.rows.length>300?'<p class="note">先頭300行のみ表示しています。</p>':'');
+  $('#ok').textContent=imp.ok+'件を登録する';$('#ok').disabled=!imp.ok;
+}
+let impText='';
+document.addEventListener('change',async e=>{
+  if(e.target.id==='impF'){const f=e.target.files[0];if(!f)return;if(f.size>5e6){showImport({err:'ファイルが大きすぎます（5MBまで）。'});return}
+    impText=decodeBuf(await f.arrayBuffer());showImport(checkImport(impText))}
+  if(e.target.id==='impAuto'&&impText)showImport(checkImport(impText));
+});
+async function runImport(){
+  if(!imp||!imp.ok)return 'CSVファイルを選んでください';
+  const go=imp.rows.filter(o=>!o.err&&!o.skip);
+  if(imp.kind==='eng'){
+    for(let i=0;i<go.length;i+=500)await run(sb.from('engineers').insert(go.slice(i,i+500).map(o=>({name:o.name,role:o.role}))));
+  }else{
+    const need=[...new Map(go.filter(o=>o.newEng).map(o=>[keyName(o.eng),o.eng])).values()];
+    const idBy=new Map(E.map(e=>[keyName(e.name),e.id]));
+    if(need.length){const made=await run(sb.from('engineers').insert(need.map(n=>({name:n,role:''}))).select('id,name'));made.forEach(m=>idBy.set(keyName(m.name),m.id))}
+    const rows=go.map(o=>({title:o.title,client:o.client,engineer_id:idBy.get(keyName(o.eng)),price:o.price,start_month:o.start,end_month:o.end||null,note:o.note}));
+    for(let i=0;i<rows.length;i+=500)await run(sb.from('projects').insert(rows.slice(i,i+500)));
+  }
+  nextToast=go.length+'件を登録しました';imp=null;impText='';await load();
+}
 
 /* ---------- auth ---------- */
 let lmode='login';
