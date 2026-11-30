@@ -124,3 +124,10 @@ create policy "members delete projects"  on public.projects  for delete to authe
 
 insert into public.allowed_emails (email, is_admin) values ('k-onomura@legarea.jp', true)
 on conflict (email) do update set is_admin = true;
+
+-- ===== 追加：部署（OCA / PP） =====
+alter table public.engineers add column if not exists department text;
+alter table public.engineers alter column department set not null;
+alter table public.engineers drop constraint if exists engineers_department_check;
+alter table public.engineers add constraint engineers_department_check check (department in ('OCA','PP'));
+create index if not exists engineers_department_idx on public.engineers(department);

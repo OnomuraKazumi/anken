@@ -13,7 +13,7 @@
    PICTURE: 月別売上の棒グラフ(クリックで月切替)と、エンジニア別の当月稼働表。
    COLOUR and TYPE: 陸地#fbfbf2、海#bfe3ee、等高線ブラウン、インク#13242e、ルートのマゼンタを強調。Overpass 800の数字+Noto Sans JP。
    LAYOUT: 上部に月切替とKPI、続いてグラフ、タブで月次/案件/エンジニア。600px以下は縦積み。 */
-:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e8efe9);--sea:light-dark(#bfe3ee,#173847);--sea2:light-dark(#9fd2e2,#225066);--brown:light-dark(#a8551b,#e39a62);--mag:light-dark(#d6127e,#ff5aa8);--line:light-dark(#e4e2d2,#1f3440);--soft:light-dark(#5d6b70,#9fb1b8);--card:light-dark(#ffffff,#122733)}
+:root{color-scheme:light dark;--pp:light-dark(#2b6f8a,#2f86a8);--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e8efe9);--sea:light-dark(#bfe3ee,#173847);--sea2:light-dark(#9fd2e2,#225066);--brown:light-dark(#a8551b,#e39a62);--mag:light-dark(#d6127e,#ff5aa8);--line:light-dark(#e4e2d2,#1f3440);--soft:light-dark(#5d6b70,#9fb1b8);--card:light-dark(#ffffff,#122733)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
@@ -23,7 +23,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP"
 header.band{background:var(--sea);padding-bottom:0}
 .top{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
 h1{font-size:clamp(24px,3.4vw,34px);line-height:1.1;margin:0;font-weight:800;text-wrap:balance}
-.mon{display:flex;align-items:center;gap:6px}
+.mon{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .mon b{font-size:20px;min-width:7.5em;text-align:center}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{min-height:44px;border-radius:10px;border:1px solid transparent;background:transparent;cursor:pointer;padding:0 16px}
@@ -98,6 +98,35 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .me{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px}
 .me span{color:var(--soft);overflow-wrap:anywhere}
 .me button{min-height:40px;padding:0 12px;font-size:14px}
+.kwrap{margin-top:22px;overflow-x:auto}
+.kt{width:100%;border-collapse:collapse;min-width:780px}
+.kt th,.kt td{text-align:left;padding:12px 14px;border-top:1px solid color-mix(in srgb,var(--ink) 20%,transparent);vertical-align:top}
+.kt thead th{font-size:13px;font-weight:500;color:var(--soft);border-top:0;padding-bottom:6px}
+.kt td b{font-size:clamp(20px,2.4vw,28px);font-weight:800;line-height:1.15}
+.kt tr.tot td b{font-size:clamp(26px,3.4vw,40px)}
+.kt small{display:block;font-size:13px;color:var(--soft);margin-top:2px}.kt small.up{color:light-dark(#1b7a4a,#5fd39a)}.kt small.dn{color:var(--mag)}
+.kt .u{font-size:14px;font-weight:700}
+.kt tbody th{white-space:nowrap;font-size:16px;vertical-align:middle;width:1%;font-weight:800}
+.kt tbody tr{cursor:pointer}.kt tbody tr.sel{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.kt tbody th,.kt thead th:first-child{position:sticky;left:0;background:var(--sea);z-index:1}
+.kt tbody tr.sel th{background:color-mix(in srgb,var(--ink) 8%,var(--sea))}
+.dtag{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:6px;background:var(--line);white-space:nowrap;letter-spacing:.02em;font-family:Overpass,"Noto Sans JP",sans-serif}
+.d-OCA{background:var(--brown);color:#fff}.d-PP{background:var(--pp);color:#fff}
+.kt tbody th .dtag{font-size:14px;padding:3px 10px}
+.seg{display:inline-flex;background:var(--bg);border-radius:10px;padding:3px;gap:2px;margin-right:6px}
+.seg button{min-height:38px;padding:0 14px;font-weight:700;border-radius:8px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bar .stk{display:flex;flex-direction:column-reverse}
+.bar .stk i{border-radius:0;min-height:0}.bar .stk i:last-child{border-radius:5px 5px 0 0}
+.bar .stk i.s-OCA{background:var(--brown)}.bar .stk i.s-PP{background:var(--pp)}
+.bar:not(.on) .stk{opacity:.5}
+.legend{display:flex;gap:16px;justify-content:flex-end;max-width:1240px;margin:10px auto 0;font-size:13px;color:var(--soft)}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.legend i.s-OCA{background:var(--brown)}.legend i.s-PP{background:var(--pp)}
+tr.grp td{background:color-mix(in srgb,var(--ink) 5%,transparent);padding-top:10px;padding-bottom:10px}
+tr.subt td{border-bottom:2px solid var(--line)}
+@media(max-width:600px){.kt{min-width:0}.kt thead{display:none}.kt tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 14px;padding:12px 10px;border-top:1px solid color-mix(in srgb,var(--ink) 20%,transparent)}.kt tbody th{grid-column:1/-1;position:static;background:none!important;padding:0 0 4px;border:0;width:auto}.kt td{border:0;padding:6px 0}.kt td:nth-of-type(1){grid-column:1/-1}.kt td::before{content:attr(data-l);display:block;font-size:12px;color:var(--soft)}.kt td b,.kt tr.tot td b{font-size:24px}.kt tr.tot td:nth-of-type(1) b{font-size:32px}.kwrap{overflow:visible}
+.stack tr.grp td{padding-inline-start:0}.stack tr.grp td::before{display:none}.seg{margin:0 0 4px}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 <style>.linkbtn{background:none;border:0;color:var(--soft);text-decoration:underline;min-height:40px;padding:0;font-size:14px;align-self:center}.bar .m{white-space:nowrap}@media(max-width:600px){.bar .m{font-size:10px}}.ok{color:light-dark(#1b7a4a,#5fd39a);font-size:14px}</style>
@@ -123,15 +152,16 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <div class="top">
     <h1>エンジニア案件管理</h1>
     <div class="mon">
+      <div class="seg" id="deptSeg" role="group" aria-label="部署で絞り込み"><button type="button" data-dept="all" aria-pressed="true">全体</button><button type="button" data-dept="OCA" aria-pressed="false">OCA</button><button type="button" data-dept="PP" aria-pressed="false">PP</button></div>
       <button class="ic" id="prev" aria-label="前の月">‹</button>
       <b class="num" id="monLabel"></b>
       <button class="ic" id="next" aria-label="次の月">›</button>
       <button class="ghost" id="today">今月</button>
     </div>
   </div>
-  <div class="kpis" id="kpis"></div>
+  <div class="kwrap" id="kpis"></div>
 </div></header>
-<div class="chart" aria-label="月別売上"><div class="bars" id="bars"></div></div>
+<div class="chart" aria-label="月別売上"><div class="bars" id="bars"></div><div class="legend" id="legend"></div></div>
 <main class="band"><div class="wrap">
   <div class="tabs" role="tablist">
     <button role="tab" data-t="month" aria-selected="true">月次サマリ</button>
@@ -181,14 +211,14 @@ async function load(){
   $('#status').textContent='読み込み中…';
   try{
     const [e,p]=await Promise.all([run(sb.from('engineers').select('*').order('name')),run(sb.from('projects').select('*'))]);
-    E=e.map(x=>({id:x.id,name:x.name,role:x.role}));P=p.map(toP);
+    E=e.map(x=>({id:x.id,name:x.name,role:x.role,dept:x.department||''}));P=p.map(toP);
     if(isAdmin)A=await run(sb.from('allowed_emails').select('*').order('created_at'));
     $('#status').textContent='最終更新 '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+'（ほかの人の変更は、画面を開き直すと反映されます）';
   }catch(err){$('#status').textContent='データを読み込めませんでした：'+(err.message||err)}
   render();
 }
 async function save(col,id,o){
-  const row=col==='projects'?fromP(o):{name:o.name,role:o.role};
+  const row=col==='projects'?fromP(o):{name:o.name,role:o.role,department:o.dept};
   if(id)await run(sb.from(col).update(row).eq('id',id));else await run(sb.from(col).insert(row));
   await load();
 }
@@ -206,43 +236,65 @@ function errMsg(e){
 }
 
 /* ---------- views ---------- */
+const DEPTS=['OCA','PP'];
+let dept='all';
+const engOf=id=>E.find(e=>e.id===id);
+const engIn=(e,d)=>d==='all'||(e&&e.dept===d);
+const projIn=(p,d)=>d==='all'||engIn(engOf(p.engineerId),d);
+const revD=(m,d)=>P.filter(p=>active(p,m)&&projIn(p,d)).reduce((s,p)=>s+(+p.price||0),0);
+function stats(m,d){
+  const engs=E.filter(e=>engIn(e,d)),act=P.filter(p=>active(p,m)&&projIn(p,d));
+  const r=act.reduce((s,p)=>s+(+p.price||0),0),per={};act.forEach(p=>{per[p.engineerId]=(per[p.engineerId]||0)+1});
+  const busy=Object.keys(per).length;
+  return {r,pr:revD(addM(m,-1),d),busy,total:engs.length,multi:Object.values(per).filter(n=>n>=2).length,count:act.length,avg:act.length?r/act.length:0};
+}
+const dtag=d=>DEPTS.includes(d)?'<span class="dtag d-'+d+'">'+d+'</span>':'<span class="dtag">未設定</span>';
+const deptLabel=d=>d==='all'?'全体':d;
 function render(){
   $('#monLabel').textContent=mLabel(cur);
-  const act=P.filter(p=>active(p,cur)),r=rev(cur),pr=rev(addM(cur,-1));
-  const busy=new Set(act.map(p=>p.engineerId)).size;
-  const per={};act.forEach(p=>{per[p.engineerId]=(per[p.engineerId]||0)+1});
-  const multi=Object.values(per).filter(n=>n>=2).length;
-  const diff=r-pr,pct=pr?Math.round(diff/pr*100):null,avg=act.length?r/act.length:0;
-  $('#kpis').innerHTML=[
-    ['当月売上合計','<span class="num">'+esc(yen(r))+'</span>','<span class="'+(diff>=0?'up':'dn')+'">前月比 '+(diff>=0?'+':'−')+esc(man(Math.abs(diff)))+'円'+(pct!==null?'（'+(pct>=0?'+':'')+pct+'%）':'')+'</span>'],
-    ['稼働エンジニア','<span class="num">'+busy+'</span><span style="font-size:.5em"> / '+E.length+'名</span>','待機 '+(E.length-busy)+'名'],
-    ['複数案件の稼働者','<span class="num">'+multi+'</span><span style="font-size:.5em"> 名</span>','2件以上を同時に担当'+(busy?'（稼働者の'+Math.round(multi/busy*100)+'%）':'')],
-    ['稼働案件数','<span class="num">'+act.length+'</span><span style="font-size:.5em"> 件</span>','1人あたり '+(busy?(act.length/busy).toFixed(1):'0')+'件'],
-    ['平均単価','<span class="num">'+esc(man(avg))+'</span><span style="font-size:.5em">円</span>','月額・案件あたり']
-  ].map(k=>'<div class="kpi"><small>'+k[0]+'</small><div class="v">'+k[1]+'</div><div class="d">'+k[2]+'</div></div>').join('');
-  const ms=Array.from({length:12},(_,i)=>addM(cur,i-8)),vals=ms.map(rev),mx=Math.max(...vals,1);
-  $('#bars').innerHTML=ms.map((m,i)=>'<div class="bar'+(m===cur?' on':'')+'" tabindex="0" role="button" data-m="'+m+'" aria-label="'+mLabel(m)+' '+yen(vals[i])+'"><div class="t num">'+(vals[i]?esc(man(vals[i])):'')+'</div><i style="height:'+(vals[i]/mx*150)+'px"></i><div class="m">'+(m.endsWith('-01')||i===0?m.slice(2,4)+'/':'')+mShort(m)+'</div></div>').join('');
+  document.querySelectorAll('#deptSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dept===dept));
+  $('#kpis').innerHTML='<table class="kt"><thead><tr><th scope="col"><span class="sub">部署</span></th><th scope="col">当月売上合計</th><th scope="col">稼働エンジニア</th><th scope="col">複数案件の稼働者</th><th scope="col">稼働案件数</th><th scope="col">平均単価</th></tr></thead><tbody>'+
+  ['all',...DEPTS].map(d=>{const s=stats(cur,d),diff=s.r-s.pr,pct=s.pr?Math.round(diff/s.pr*100):null;
+    return '<tr class="'+(d==='all'?'tot':'')+(dept===d?' sel':'')+'" data-d="'+d+'" title="クリックで'+deptLabel(d)+'に絞り込み"><th scope="row">'+(d==='all'?'全体':dtag(d))+'</th>'+
+    '<td data-l="当月売上合計"><b class="num">'+esc(yen(s.r))+'</b><small class="'+(diff>=0?'up':'dn')+'">前月比 '+(diff>=0?'+':'−')+esc(man(Math.abs(diff)))+'円'+(pct!==null?'（'+(pct>=0?'+':'')+pct+'%）':'')+'</small></td>'+
+    '<td data-l="稼働エンジニア"><b class="num">'+s.busy+'</b><span class="u"> / '+s.total+'名</span><small>待機 '+(s.total-s.busy)+'名</small></td>'+
+    '<td data-l="複数案件の稼働者"><b class="num">'+s.multi+'</b><span class="u"> 名</span><small>2件以上を同時に担当'+(s.busy?'（稼働者の'+Math.round(s.multi/s.busy*100)+'%）':'')+'</small></td>'+
+    '<td data-l="稼働案件数"><b class="num">'+s.count+'</b><span class="u"> 件</span><small>1人あたり '+(s.busy?(s.count/s.busy).toFixed(1):'0')+'件</small></td>'+
+    '<td data-l="平均単価"><b class="num">'+esc(man(s.avg))+'</b><span class="u">円</span><small>月額・案件あたり</small></td></tr>'}).join('')+'</tbody></table>';
+  const ms=Array.from({length:12},(_,i)=>addM(cur,i-8)),shown=dept==='all'?DEPTS:[dept];
+  const vals=ms.map(m=>shown.map(d=>revD(m,d))),tots=vals.map(v=>v.reduce((a,b)=>a+b,0)),mx=Math.max(...tots,1);
+  $('#bars').innerHTML=ms.map((m,i)=>'<div class="bar'+(m===cur?' on':'')+'" tabindex="0" role="button" data-m="'+m+'" aria-label="'+mLabel(m)+' '+deptLabel(dept)+' '+yen(tots[i])+(shown.length>1?'（'+shown.map((d,j)=>d+' '+yen(vals[i][j])).join('、')+'）':'')+'"><div class="t num">'+(tots[i]?esc(man(tots[i])):'')+'</div><div class="stk">'+shown.map((d,j)=>'<i class="s-'+d+'" style="height:'+(vals[i][j]/mx*150)+'px"></i>').join('')+'</div><div class="m">'+(m.endsWith('-01')||i===0?m.slice(2,4)+'/':'')+mShort(m)+'</div></div>').join('');
+  $('#legend').innerHTML=shown.map(d=>'<span><i class="s-'+d+'"></i>'+d+'</span>').join('')+'<span>（'+deptLabel(dept)+'の月別売上）</span>';
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
   $('#view').innerHTML=tab==='month'?vMonth():tab==='projects'?vProjects():tab==='acct'?vAcct():vEng();
   if(tab==='projects'){$('#q').value=q;$('#flt').value=filt}
 }
 const add=t=>'<button class="pri" data-a="'+t+'">＋ '+(t==='newP'?'案件を登録':'エンジニアを登録')+'</button>';
+const sumP=ps=>ps.reduce((a,p)=>a+(+p.price||0),0);
+function monthRows(d){return E.filter(e=>e.dept===d).map(e=>{const ps=P.filter(p=>p.engineerId===e.id&&active(p,cur));return {e,ps,s:sumP(ps)}}).sort((a,b)=>b.s-a.s||b.ps.length-a.ps.length||a.e.name.localeCompare(b.e.name,'ja'))}
 function vMonth(){
   if(!E.length)return '<div class="empty">まずエンジニアを登録してください。<br><br>'+add('newE')+' <button class="ghost" data-a="impE">CSVで一括登録</button> <button class="ghost" data-a="impP">案件CSVから登録</button></div>';
-  const rows=E.map(e=>{const ps=P.filter(p=>p.engineerId===e.id&&active(p,cur));return {e,ps,s:ps.reduce((a,p)=>a+(+p.price||0),0)}}).sort((a,b)=>b.s-a.s||b.ps.length-a.ps.length);
-  const mx=Math.max(...rows.map(x=>x.s),1),tot=rows.reduce((a,x)=>a+x.s,0);
-  return '<div class="tools"><b>'+esc(mLabel(cur))+'の稼働状況</b><span class="sp"></span><button class="ghost" data-a="csv">CSVをダウンロード</button>'+add('newP')+'</div>'+
-  '<table class="stack"><thead><tr><th>エンジニア</th><th>案件数</th><th>遂行中の案件（単価）</th><th class="r">月売上</th></tr></thead><tbody>'+
-  rows.map(x=>'<tr><td class="who"><b>'+esc(x.e.name)+'</b><small>'+esc(x.e.role)+'</small></td><td><span class="cnt num">'+x.ps.length+'</span>'+(x.ps.length?'<div class="dots">'+x.ps.map(()=>'<span></span>').join('')+'</div>':' <span class="tag">待機</span>')+'</td><td><div class="pj">'+(x.ps.map(p=>'<span>'+esc(p.title)+' <span class="sub num">'+esc(man(p.price))+'</span></span>').join('')||'<span class="sub">—</span>')+'</div></td><td class="r"><b class="num">'+esc(yen(x.s))+'</b><div class="meter"><i style="width:'+(x.s/mx*100)+'%"></i></div></td></tr>').join('')+
-  '<tr><td><b>合計</b></td><td><b class="num">'+rows.reduce((a,x)=>a+x.ps.length,0)+'件</b></td><td></td><td class="r"><b class="num" style="font-size:20px">'+esc(yen(tot))+'</b></td></tr></tbody></table>';
+  const groups=dept==='all'?DEPTS:[dept],all=groups.map(d=>[d,monthRows(d)]);
+  const mx=Math.max(1,...all.flatMap(([,rs])=>rs.map(x=>x.s)));
+  let body='',gt=0,gc=0;
+  for(const [d,rows] of all){
+    const st=rows.reduce((a,x)=>a+x.s,0),ct=rows.reduce((a,x)=>a+x.ps.length,0);gt+=st;gc+=ct;
+    body+='<tr class="grp"><td colspan="4" data-l="">'+dtag(d)+' <span class="sub">'+rows.length+'名</span></td></tr>'+
+    (rows.length?rows.map(x=>'<tr><td class="who"><b>'+esc(x.e.name)+'</b><small>'+esc(x.e.role)+'</small></td><td><span class="cnt num">'+x.ps.length+'</span>'+(x.ps.length?'<div class="dots">'+x.ps.map(()=>'<span></span>').join('')+'</div>':' <span class="tag">待機</span>')+'</td><td><div class="pj">'+(x.ps.map(p=>'<span>'+esc(p.title)+' <span class="sub num">'+esc(man(p.price))+'</span></span>').join('')||'<span class="sub">—</span>')+'</div></td><td class="r"><b class="num">'+esc(yen(x.s))+'</b><div class="meter"><i style="width:'+(x.s/mx*100)+'%"></i></div></td></tr>').join(''):'<tr><td colspan="4" class="sub" data-l="">この部署のエンジニアはまだいません</td></tr>')+
+    (groups.length>1?'<tr class="subt"><td><b>'+d+' 小計</b></td><td><b class="num">'+ct+'件</b></td><td></td><td class="r"><b class="num">'+esc(yen(st))+'</b></td></tr>':'');
+  }
+  return '<div class="tools"><b>'+esc(mLabel(cur))+'の稼働状況（'+deptLabel(dept)+'）</b><span class="sp"></span><button class="ghost" data-a="csv">CSVをダウンロード</button>'+add('newP')+'</div>'+
+  '<table class="stack"><thead><tr><th>エンジニア</th><th>案件数</th><th>遂行中の案件（単価）</th><th class="r">月売上</th></tr></thead><tbody>'+body+
+  '<tr><td><b>'+(dept==='all'?'全体 合計':dept+' 合計')+'</b></td><td><b class="num">'+gc+'件</b></td><td></td><td class="r"><b class="num" style="font-size:20px">'+esc(yen(gt))+'</b></td></tr></tbody></table>';
 }
 function vProjects(){
   const s=q.toLowerCase();
-  const list=P.filter(p=>{const st=status(p,cur)[0];return (filt==='all'||(filt==='go'&&st==='稼働中')||(filt==='fut'&&st==='予定')||(filt==='end'&&st==='終了'))&&(!s||[p.title,p.client,engName(p.engineerId),p.note].join(' ').toLowerCase().includes(s))}).sort((a,b)=>(b.start||'').localeCompare(a.start||''));
+  const list=P.filter(p=>{const st=status(p,cur)[0];return projIn(p,dept)&&(filt==='all'||(filt==='go'&&st==='稼働中')||(filt==='fut'&&st==='予定')||(filt==='end'&&st==='終了'))&&(!s||[p.title,p.client,engName(p.engineerId),p.note].join(' ').toLowerCase().includes(s))}).sort((a,b)=>(b.start||'').localeCompare(a.start||''));
   return '<div class="tools"><input id="q" type="search" placeholder="案件名・顧客・担当で検索" aria-label="検索" style="flex:1 1 220px"><select id="flt" aria-label="状態"><option value="all">すべて</option><option value="go">'+esc(mShort(cur))+'に稼働中</option><option value="fut">予定</option><option value="end">終了</option></select><button class="ghost" data-a="impP">CSV一括登録</button>'+add('newP')+'</div>'+
-  (list.length?'<table class="stack"><thead><tr><th>案件名</th><th>顧客</th><th>担当</th><th class="r">月単価</th><th>期間</th><th>状態</th><th></th></tr></thead><tbody>'+
-  list.map(p=>{const st=status(p,cur);return '<tr><td><b>'+esc(p.title)+'</b>'+(p.note?'<div class="sub">'+esc(p.note)+'</div>':'')+'</td><td>'+esc(p.client)+'</td><td>'+esc(engName(p.engineerId))+'</td><td class="r num">'+esc(yen(p.price))+'</td><td class="num">'+esc(p.start)+' 〜 '+esc(p.end||'継続')+'</td><td><span class="tag '+st[1]+'">'+st[0]+'</span></td><td><div class="act"><button class="ghost" data-a="editP" data-id="'+esc(p.id)+'">編集</button><button class="ghost" data-a="delP" data-id="'+esc(p.id)+'">削除</button></div></td></tr>'}).join('')+'</tbody></table>':'<div class="empty">該当する案件はありません。</div>')+
-  '<p class="note">状態は表示中の月（'+esc(mLabel(cur))+'）を基準に判定します。終了月が空欄の案件は継続中として毎月計上されます。</p>';
+  (dept!=='all'?'<p class="note" style="margin:0 0 10px">'+dtag(dept)+' のエンジニアが担当する案件のみ表示中</p>':'')+
+  (list.length?'<table class="stack"><thead><tr><th>案件名</th><th>顧客</th><th>担当</th><th>部署</th><th class="r">月単価</th><th>期間</th><th>状態</th><th></th></tr></thead><tbody>'+
+  list.map(p=>{const st=status(p,cur),e=engOf(p.engineerId);return '<tr><td><b>'+esc(p.title)+'</b>'+(p.note?'<div class="sub">'+esc(p.note)+'</div>':'')+'</td><td>'+esc(p.client)+'</td><td>'+esc(engName(p.engineerId))+'</td><td>'+dtag(e&&e.dept)+'</td><td class="r num">'+esc(yen(p.price))+'</td><td class="num">'+esc(p.start)+' 〜 '+esc(p.end||'継続')+'</td><td><span class="tag '+st[1]+'">'+st[0]+'</span></td><td><div class="act"><button class="ghost" data-a="editP" data-id="'+esc(p.id)+'">編集</button><button class="ghost" data-a="delP" data-id="'+esc(p.id)+'">削除</button></div></td></tr>'}).join('')+'</tbody></table>':'<div class="empty">該当する案件はありません。</div>')+
+  '<p class="note">状態は表示中の月（'+esc(mLabel(cur))+'）を基準に判定します。終了月が空欄の案件は継続中として毎月計上されます。部署は担当エンジニアの部署です。</p>';
 }
 function vAcct(){
   return '<div class="tools"><b>利用できる人</b><span class="sp"></span><button class="pri" data-a="newA">＋ 利用者を追加</button></div>'+
@@ -254,8 +306,10 @@ function vAcct(){
 function vEng(){
   const ms=Array.from({length:6},(_,i)=>addM(cur,i-5));
   if(!E.length)return '<div class="empty">エンジニアが登録されていません。<br><br>'+add('newE')+' <button class="ghost" data-a="impE">CSVで一括登録</button></div>';
-  return '<div class="tools"><b>直近6か月の案件数推移</b><span class="sp"></span><button class="ghost" data-a="impE">CSV一括登録</button>'+add('newE')+'</div><div class="scroll"><table class="mx"><thead><tr><th>エンジニア</th>'+ms.map(m=>'<th style="text-align:center">'+esc(mShort(m))+'</th>').join('')+'<th class="r">6か月売上</th><th></th></tr></thead><tbody>'+
-  E.map(e=>{const mine=P.filter(p=>p.engineerId===e.id);let sum=0;return '<tr><td class="who"><b>'+esc(e.name)+'</b><small>'+esc(e.role)+'</small></td>'+ms.map(m=>{const ps=mine.filter(p=>active(p,m));sum+=ps.reduce((a,p)=>a+(+p.price||0),0);const n=ps.length;return '<td class="c num"><span style="background:color-mix(in srgb,var(--brown) '+Math.min(n*22,70)+'%,transparent)">'+n+'</span></td>'}).join('')+'<td class="r num">'+esc(man(sum))+'円</td><td><div class="act"><button class="ghost" data-a="editE" data-id="'+esc(e.id)+'">編集</button><button class="ghost" data-a="delE" data-id="'+esc(e.id)+'">削除</button></div></td></tr>'}).join('')+'</tbody></table></div>';
+  const list=E.filter(e=>engIn(e,dept)).sort((a,b)=>DEPTS.indexOf(a.dept)-DEPTS.indexOf(b.dept)||a.name.localeCompare(b.name,'ja'));
+  return '<div class="tools"><b>直近6か月の案件数推移（'+deptLabel(dept)+'）</b><span class="sp"></span><button class="ghost" data-a="impE">CSV一括登録</button>'+add('newE')+'</div>'+
+  (list.length?'<div class="scroll"><table class="mx"><thead><tr><th>エンジニア</th><th>部署</th>'+ms.map(m=>'<th style="text-align:center">'+esc(mShort(m))+'</th>').join('')+'<th class="r">6か月売上</th><th></th></tr></thead><tbody>'+
+  list.map(e=>{const mine=P.filter(p=>p.engineerId===e.id);let sum=0;return '<tr><td class="who"><b>'+esc(e.name)+'</b><small>'+esc(e.role)+'</small></td><td>'+dtag(e.dept)+'</td>'+ms.map(m=>{const ps=mine.filter(p=>active(p,m));sum+=sumP(ps);const n=ps.length;return '<td class="c num"><span style="background:color-mix(in srgb,var(--brown) '+Math.min(n*22,70)+'%,transparent)">'+n+'</span></td>'}).join('')+'<td class="r num">'+esc(man(sum))+'円</td><td><div class="act"><button class="ghost" data-a="editE" data-id="'+esc(e.id)+'">編集</button><button class="ghost" data-a="delE" data-id="'+esc(e.id)+'">削除</button></div></td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">'+deptLabel(dept)+' のエンジニアはまだいません。</div>');
 }
 
 /* ---------- dialogs ---------- */
@@ -266,10 +320,10 @@ function closeDlg(){$('#ov').classList.remove('show');onSave=null}
 const fld=(id,label,type,val,x)=>{x=x||{};return '<label'+(x.w?' class="w"':'')+'>'+label+(type==='textarea'?'<textarea id="'+id+'" rows="2">'+esc(val)+'</textarea>':'<input id="'+id+'" type="'+type+'" value="'+esc(val)+'"'+(x.ph?' placeholder="'+x.ph+'"':'')+(x.ac?' autocomplete="'+x.ac+'"':'')+(type==='number'?' min="0" step="1000" inputmode="numeric"':'')+'>')+'</label>'};
 function projDlg(p){
   if(!E.length){toast('先にエンジニアを登録してください');return}
-  p=p||{start:cur,engineerId:E[0].id};
+  p=p||{start:cur,engineerId:(E.find(e=>engIn(e,dept))||E[0]).id};
   openDlg(p.id?'案件を編集':'案件を登録',
     fld('fT','案件名 *','text',p.title,{w:1})+fld('fC','顧客','text',p.client)+
-    '<label>担当エンジニア *<select id="fE">'+E.map(e=>'<option value="'+esc(e.id)+'"'+(e.id===p.engineerId?' selected':'')+'>'+esc(e.name)+'</option>').join('')+'</select></label>'+
+    '<label>担当エンジニア *<select id="fE">'+DEPTS.map(d=>{const es=E.filter(e=>e.dept===d);return es.length?'<optgroup label="'+d+'">'+es.map(e=>'<option value="'+esc(e.id)+'"'+(e.id===p.engineerId?' selected':'')+'>'+esc(e.name)+'</option>').join('')+'</optgroup>':''}).join('')+'</select></label>'+
     fld('fP','月単価（円）*','number',p.price,{w:1,ph:'例: 750000'})+fld('fS','開始月 *','month',p.start,{ph:'YYYY-MM'})+fld('fN','終了月（空欄=継続中）','month',p.end,{ph:'YYYY-MM'})+fld('fM','備考','textarea',p.note,{w:1}),
     async()=>{
       const o={title:$('#fT').value.trim(),client:$('#fC').value.trim(),engineerId:$('#fE').value,price:Math.round(+$('#fP').value),start:$('#fS').value.trim(),end:$('#fN').value.trim(),note:$('#fM').value.trim()};
@@ -283,8 +337,11 @@ function projDlg(p){
 }
 function engDlg(e){
   e=e||{};
-  openDlg(e.id?'エンジニアを編集':'エンジニアを登録',fld('fNm','氏名 *','text',e.name,{w:1})+fld('fR','役割・スキル','text',e.role,{w:1,ph:'例: バックエンド / Go'}),
-    async()=>{const o={name:$('#fNm').value.trim(),role:$('#fR').value.trim()};if(!o.name)return '氏名を入力してください';await save('engineers',e.id,o)});
+  const dv=e.id?e.dept:(dept==='all'?'':dept);
+  openDlg(e.id?'エンジニアを編集':'エンジニアを登録',fld('fNm','氏名 *','text',e.name,{w:1})+
+    '<label class="w">部署 *<select id="fD"><option value="">選択してください</option>'+DEPTS.map(d=>'<option value="'+d+'"'+(d===dv?' selected':'')+'>'+d+'</option>').join('')+'</select></label>'+
+    fld('fR','役割・スキル','text',e.role,{w:1,ph:'例: バックエンド / Go'}),
+    async()=>{const o={name:$('#fNm').value.trim(),role:$('#fR').value.trim(),dept:$('#fD').value};if(!o.name)return '氏名を入力してください';if(!DEPTS.includes(o.dept))return '部署を選択してください';await save('engineers',e.id,o)});
 }
 function confirmDlg(msg,fn){openDlg('確認','<p class="w" style="margin:0">'+esc(msg)+'</p>',async()=>{const r=await fn();if(!r)nextToast='削除しました';return r},'削除する')}
 function pwDlg(title){
@@ -304,6 +361,8 @@ const setM=m=>{cur=m;render()};
 $('#prev').onclick=()=>setM(addM(cur,-1));$('#next').onclick=()=>setM(addM(cur,1));$('#today').onclick=()=>setM(ym(new Date()));
 $('#bars').addEventListener('click',e=>{const b=e.target.closest('.bar');b&&setM(b.dataset.m)});
 $('#bars').addEventListener('keydown',e=>{const b=e.target.closest('.bar');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();setM(b.dataset.m)}});
+$('#deptSeg').addEventListener('click',e=>{const b=e.target.closest('[data-dept]');if(b){dept=b.dataset.dept;render()}});
+$('#kpis').addEventListener('click',e=>{const r=e.target.closest('tr[data-d]');if(r){dept=r.dataset.d;render()}});
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render()}});
 document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const pos=e.target.selectionStart;render();const s=$('#q');s.focus();s.setSelectionRange(pos,pos)}});
 document.addEventListener('change',e=>{if(e.target.id==='flt'){filt=e.target.value;render()}});
@@ -327,9 +386,11 @@ document.addEventListener('click',e=>{
   if(a==='delP'){const p=P.find(x=>x.id===id);confirmDlg('案件「'+p.title+'」を削除します。元に戻せません。',()=>remove('projects',id))}
   if(a==='delE'){const x=E.find(y=>y.id===id),n=P.filter(p=>p.engineerId===id).length;if(n){toast('担当案件が'+n+'件あるため削除できません');return}confirmDlg(x.name+' さんを削除します。',()=>remove('engineers',id))}
   if(a==='csv'){
-    const rows=[['エンジニア','役割','案件数','案件','月売上']].concat(E.map(x=>{const ps=P.filter(p=>p.engineerId===x.id&&active(p,cur));return [x.name,x.role||'',ps.length,ps.map(p=>p.title).join(' / '),ps.reduce((s,p)=>s+(+p.price||0),0)]}));
+    const groups=dept==='all'?DEPTS:[dept],rows=[['部署','エンジニア','役割','案件数','案件','月売上']];let gt=0,gc=0;
+    for(const d of groups){const rs=monthRows(d);let st=0,ct=0;rs.forEach(x=>{rows.push([d,x.e.name,x.e.role||'',x.ps.length,x.ps.map(p=>p.title).join(' / '),x.s]);st+=x.s;ct+=x.ps.length});rows.push([d+' 小計','','',ct,'',st]);gt+=st;gc+=ct}
+    rows.push([dept==='all'?'全体 合計':dept+' 合計','','',gc,'',gt]);
     const csv='﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
-    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const l=document.createElement('a');l.href=url;l.download='案件サマリ_'+cur+'.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const l=document.createElement('a');l.href=url;l.download='案件サマリ_'+cur+(dept==='all'?'':'_'+dept)+'.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
 });
 
@@ -340,10 +401,12 @@ function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.lengt
 function decodeBuf(buf){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf).replace(/^﻿/,'')}catch(_){return new TextDecoder('shift_jis').decode(buf)}}
 const normM=v=>{v=z2h(v);if(!v)return '';const m=v.match(/^(\d{4})\s*[-\/年.]\s*(\d{1,2})/);return m&&+m[2]>=1&&+m[2]<=12?m[1]+'-'+String(+m[2]).padStart(2,'0'):null};
 const normPrice=v=>{v=z2h(v).replace(/[¥￥,，\s円]/g,'');let mul=1;if(/万$/.test(v)){mul=10000;v=v.slice(0,-1)}if(!/^\d+(\.\d+)?$/.test(v))return null;const n=Math.round(Number(v)*mul);return n>0?n:null};
-const COLS={eng:[['name','氏名',['氏名','名前','エンジニア','エンジニア名','name'],1],['role','役割・スキル',['役割','スキル','役割・スキル','role'],0]],
-  proj:[['title','案件名',['案件名','案件','title'],1],['client','顧客',['顧客','顧客名','クライアント','取引先','client'],0],['eng','担当エンジニア',['担当エンジニア','担当','担当者','エンジニア','氏名','engineer'],1],['price','月単価',['月単価','単価','月額','金額','price'],1],['start','開始月',['開始月','開始','start'],1],['end','終了月',['終了月','終了','end'],0],['note','備考',['備考','メモ','note'],0]]};
-const TPL={eng:[['氏名','役割・スキル'],['山田 太郎','バックエンド / Java'],['佐々木 花子','フロントエンド / Vue']],
-  proj:[['案件名','顧客','担当エンジニア','月単価','開始月','終了月','備考'],['基幹システム改修','A商事','山田 太郎','750000','2026-04','',''],['ECサイト保守','B物産','佐々木 花子','300000','2026-10','2027-03','週2日']]};
+const DEPT_NAMES=['部署','所属','部門','department','dept'];
+const normDept=v=>{v=z2h(v).replace(/[Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\s+/g,'').toUpperCase();return v===''?'':(DEPTS.includes(v)?v:null)};
+const COLS={eng:[['name','氏名',['氏名','名前','エンジニア','エンジニア名','name'],1],['dept','部署',DEPT_NAMES,1],['role','役割・スキル',['役割','スキル','役割・スキル','role'],0]],
+  proj:[['title','案件名',['案件名','案件','title'],1],['client','顧客',['顧客','顧客名','クライアント','取引先','client'],0],['eng','担当エンジニア',['担当エンジニア','担当','担当者','エンジニア','氏名','engineer'],1],['dept','部署',DEPT_NAMES,0],['price','月単価',['月単価','単価','月額','金額','price'],1],['start','開始月',['開始月','開始','start'],1],['end','終了月',['終了月','終了','end'],0],['note','備考',['備考','メモ','note'],0]]};
+const TPL={eng:[['氏名','部署','役割・スキル'],['山田 太郎','OCA','バックエンド / Java'],['佐々木 花子','PP','フロントエンド / Vue']],
+  proj:[['案件名','顧客','担当エンジニア','部署','月単価','開始月','終了月','備考'],['基幹システム改修','A商事','山田 太郎','OCA','750000','2026-04','',''],['ECサイト保守','B物産','佐々木 花子','PP','300000','2026-10','2027-03','週2日']]};
 function downloadTpl(kind){const csv='﻿'+TPL[kind].map(r=>r.map(v=>'"'+v+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const l=document.createElement('a');l.href=url;l.download=(kind==='eng'?'エンジニア':'案件')+'_一括登録テンプレート.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 let imp=null;
 function openImport(kind){
@@ -351,7 +414,8 @@ function openImport(kind){
   const cols=COLS[kind].map(c=>'<code>'+c[1]+(c[3]?'*':'')+'</code>').join(' ');
   openDlg(kind==='eng'?'エンジニアをCSVで一括登録':'案件をCSVで一括登録',
     '<div class="imp"><p class="sub" style="margin:0">1行目に見出し、2行目以降にデータを入れたCSVを選んでください。列：'+cols+'（*は必須）</p>'+
-    (kind==='proj'?'<p class="sub" style="margin:0">月単価は「750000」「75万」どちらでもOK。月は「2026-04」「2026/4」「2026年4月」の形で入力できます。終了月が空欄なら継続中になります。</p>':'')+
+    (kind==='eng'?'<p class="sub" style="margin:0">部署は「OCA」か「PP」を入力してください。すでに登録されている氏名の行は、部署・役割・スキルを更新します。</p>':'')+
+    (kind==='proj'?'<p class="sub" style="margin:0">「部署」はまだ登録されていないエンジニアを自動登録するときに使います（登録済みのエンジニアは、登録されている部署のままです）。月単価は「750000」「75万」どちらでもOK。月は「2026-04」「2026/4」「2026年4月」の形で入力できます。終了月が空欄なら継続中になります。</p>':'')+
     '<div class="row"><button type="button" class="ghost" data-a="'+(kind==='eng'?'tplE':'tplP')+'">テンプレートをダウンロード</button>'+
     (kind==='proj'?'<label style="display:flex;flex-direction:row;align-items:center;gap:8px;font-size:14px;color:inherit"><input type="checkbox" id="impAuto" checked style="width:20px;height:20px;min-height:auto">未登録のエンジニアは自動で登録する</label>':'')+'</div>'+
     '<input type="file" id="impF" accept=".csv,text/csv" aria-label="CSVファイル"><div id="impR"></div></div>',
@@ -369,18 +433,23 @@ function checkImport(text){
   for(let i=1;i<rows.length;i++){
     const r=rows[i],o={line:i+1};
     if(k==='eng'){
-      o.name=g(r,'name');o.role=g(r,'role');o.show=o.name+(o.role?'（'+o.role+'）':'');
+      o.name=g(r,'name');o.role=g(r,'role');o.dept=normDept(g(r,'dept'));o.show=o.name+' / '+(o.dept||g(r,'dept')||'部署なし')+(o.role?' / '+o.role:'');
+      const ex=engBy.get(keyName(o.name));
       if(!o.name)o.err='氏名が空欄です';
-      else if(engBy.has(keyName(o.name)))o.skip='すでに登録済み';
+      else if(o.dept==='')o.err='部署が空欄です（OCA か PP）';
+      else if(o.dept===null)o.err='部署は OCA か PP を入力してください';
       else if(seen.has(keyName(o.name)))o.skip='ファイル内で重複';
+      else if(ex){const ch=[];if(ex.dept!==o.dept)ch.push('部署 '+(ex.dept||'未設定')+'→'+o.dept);if(o.role&&o.role!==ex.role)ch.push('役割を更新');
+        if(ch.length){o.upd=ex.id;o.updText=ch.join('、')}else o.skip='登録済み・変更なし'}
       seen.add(keyName(o.name));
     }else{
-      o.title=g(r,'title');o.client=g(r,'client');o.eng=g(r,'eng');o.priceRaw=g(r,'price');o.price=normPrice(o.priceRaw);o.start=normM(g(r,'start'));o.end=normM(g(r,'end'));o.note=g(r,'note');
+      o.title=g(r,'title');o.client=g(r,'client');o.eng=g(r,'eng');o.dept=normDept(g(r,'dept'));o.priceRaw=g(r,'price');o.price=normPrice(o.priceRaw);o.start=normM(g(r,'start'));o.end=normM(g(r,'end'));o.note=g(r,'note');
       o.show=o.title+' / '+o.eng+' / '+(o.price?yen(o.price):o.priceRaw)+' / '+(o.start||g(r,'start'))+'〜'+(o.end===''?'継続':(o.end||g(r,'end')));
       const e=engBy.get(keyName(o.eng));o.engineerId=e?e.id:null;
       const errs=[];
       if(!o.title)errs.push('案件名が空欄');
-      if(!o.eng)errs.push('担当エンジニアが空欄');else if(!e&&!auto)errs.push('「'+o.eng+'」は未登録のエンジニア');
+      if(!o.eng)errs.push('担当エンジニアが空欄');else if(!e&&!auto)errs.push('「'+o.eng+'」は未登録のエンジニア');else if(!e&&!o.dept)errs.push('新しいエンジニア「'+o.eng+'」の部署（OCA か PP）が必要');
+      if(o.dept===null)errs.push('部署は OCA か PP');
       if(!o.price)errs.push('月単価が正しくない');
       if(!o.start)errs.push('開始月が正しくない');
       if(o.end===null)errs.push('終了月が正しくない');else if(o.end&&o.start&&o.end<o.start)errs.push('終了月が開始月より前');
@@ -388,7 +457,8 @@ function checkImport(text){
       else{const dk=keyName(o.title)+'|'+keyName(o.eng)+'|'+o.start;
         if(e&&P.some(p=>keyName(p.title)===keyName(o.title)&&p.engineerId===e.id&&p.start===o.start))o.skip='同じ案件が登録済み';
         else if(seen.has(dk))o.skip='ファイル内で重複';seen.add(dk);
-        if(!o.skip&&!e)o.newEng=true}
+        if(!o.skip&&!e)o.newEng=true;
+        if(!o.skip&&e&&o.dept&&o.dept!==e.dept)o.note2='部署は登録済みの '+(e.dept||'未設定')+' のまま'}
     }
     if(!o.err&&!o.skip)imp.ok++;imp.rows.push(o);
   }
@@ -398,11 +468,12 @@ function showImport(res){
   const R=$('#impR');if(!R)return;
   if(res.err){R.innerHTML='<p class="bad" style="margin:0">'+esc(res.err)+'</p>';$('#ok').disabled=true;return}
   const bad=imp.rows.filter(o=>o.err).length,skip=imp.rows.filter(o=>o.skip).length,newE=new Set(imp.rows.filter(o=>o.newEng&&!o.err&&!o.skip).map(o=>keyName(o.eng))).size;
-  R.innerHTML='<p class="sum" style="margin:0 0 8px">全'+imp.rows.length+'行：<b class="good">登録 '+imp.ok+'件</b>'+(skip?'　<span class="skip">スキップ '+skip+'件</span>':'')+(bad?'　<b class="bad">エラー '+bad+'件（この行は登録されません）</b>':'')+(newE?'　エンジニアを新規登録 '+newE+'名':'')+'</p>'+
+  const upd=imp.rows.filter(o=>o.upd&&!o.err&&!o.skip).length;
+  R.innerHTML='<p class="sum" style="margin:0 0 8px">全'+imp.rows.length+'行：<b class="good">登録 '+(imp.ok-upd)+'件</b>'+(upd?'　<b class="good">更新 '+upd+'件</b>':'')+(skip?'　<span class="skip">スキップ '+skip+'件</span>':'')+(bad?'　<b class="bad">エラー '+bad+'件（この行は登録されません）</b>':'')+(newE?'　エンジニアを新規登録 '+newE+'名':'')+'</p>'+
     '<div class="pv"><table><thead><tr><th>行</th><th>内容</th><th>結果</th></tr></thead><tbody>'+
-    imp.rows.slice(0,300).map(o=>'<tr><td class="num">'+o.line+'</td><td>'+esc(o.show)+'</td><td>'+(o.err?'<span class="bad">'+esc(o.err)+'</span>':o.skip?'<span class="skip">スキップ（'+esc(o.skip)+'）</span>':'<span class="good">登録'+(o.newEng?'（エンジニアも新規登録）':'')+'</span>')+'</td></tr>').join('')+
+    imp.rows.slice(0,300).map(o=>'<tr><td class="num">'+o.line+'</td><td>'+esc(o.show)+'</td><td>'+(o.err?'<span class="bad">'+esc(o.err)+'</span>':o.skip?'<span class="skip">スキップ（'+esc(o.skip)+'）</span>':(o.upd?'<span class="good">更新（'+esc(o.updText)+'）</span>':'<span class="good">登録'+(o.note2?'（'+esc(o.note2)+'）':'')+(o.newEng?'（エンジニアも新規登録）':'')+'</span>'))+'</td></tr>').join('')+
     '</tbody></table></div>'+(imp.rows.length>300?'<p class="note">先頭300行のみ表示しています。</p>':'');
-  $('#ok').textContent=imp.ok+'件を登録する';$('#ok').disabled=!imp.ok;
+  $('#ok').textContent=imp.ok+'件を'+(upd&&upd===imp.ok?'更新':'登録')+'する';$('#ok').disabled=!imp.ok;
 }
 let impText='';
 document.addEventListener('change',async e=>{
@@ -414,15 +485,17 @@ async function runImport(){
   if(!imp||!imp.ok)return 'CSVファイルを選んでください';
   const go=imp.rows.filter(o=>!o.err&&!o.skip);
   if(imp.kind==='eng'){
-    for(let i=0;i<go.length;i+=500)await run(sb.from('engineers').insert(go.slice(i,i+500).map(o=>({name:o.name,role:o.role}))));
+    const ins=go.filter(o=>!o.upd),ups=go.filter(o=>o.upd);
+    for(let i=0;i<ins.length;i+=500)await run(sb.from('engineers').insert(ins.slice(i,i+500).map(o=>({name:o.name,role:o.role,department:o.dept}))));
+    for(const o of ups){const row={department:o.dept};if(o.role)row.role=o.role;await run(sb.from('engineers').update(row).eq('id',o.upd))}
   }else{
-    const need=[...new Map(go.filter(o=>o.newEng).map(o=>[keyName(o.eng),o.eng])).values()];
+    const need=[...new Map(go.filter(o=>o.newEng).map(o=>[keyName(o.eng),{name:o.eng,department:o.dept}])).values()];
     const idBy=new Map(E.map(e=>[keyName(e.name),e.id]));
-    if(need.length){const made=await run(sb.from('engineers').insert(need.map(n=>({name:n,role:''}))).select('id,name'));made.forEach(m=>idBy.set(keyName(m.name),m.id))}
+    if(need.length){const made=await run(sb.from('engineers').insert(need.map(n=>({name:n.name,role:'',department:n.department}))).select('id,name'));made.forEach(m=>idBy.set(keyName(m.name),m.id))}
     const rows=go.map(o=>({title:o.title,client:o.client,engineer_id:idBy.get(keyName(o.eng)),price:o.price,start_month:o.start,end_month:o.end||null,note:o.note}));
     for(let i=0;i<rows.length;i+=500)await run(sb.from('projects').insert(rows.slice(i,i+500)));
   }
-  nextToast=go.length+'件を登録しました';imp=null;impText='';await load();
+  nextToast=go.length+'件を'+(imp.kind==='eng'&&go.every(o=>o.upd)?'更新':'登録')+'しました';imp=null;impText='';await load();
 }
 
 /* ---------- auth ---------- */

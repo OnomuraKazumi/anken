@@ -2,11 +2,11 @@
 -- 削除するときは一番下の2行を実行します。
 
 with e as (
-  insert into public.engineers (name, role) values
-    ('佐藤 健太', 'バックエンド / Go'),
-    ('鈴木 美咲', 'フロントエンド / React'),
-    ('高橋 翔',   'インフラ / AWS'),
-    ('田中 葵',   'PM / 要件定義')
+  insert into public.engineers (name, role, department) values
+    ('佐藤 健太', 'バックエンド / Go',      'OCA'),
+    ('鈴木 美咲', 'フロントエンド / React', 'PP'),
+    ('高橋 翔',   'インフラ / AWS',         'OCA'),
+    ('田中 葵',   'PM / 要件定義',          'PP')
   returning id, name
 )
 insert into public.projects (title, client, engineer_id, price, start_month, end_month, note)
