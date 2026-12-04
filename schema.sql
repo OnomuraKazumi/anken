@@ -1,4 +1,4 @@
--- エンジニア案件管理：データベース設定（AnkenKanri.PJ には適用済み。作り直すときだけ SQL Editor で実行）
+-- AssignHub：データベース設定（AnkenKanri.PJ には適用済み。作り直すときだけ SQL Editor で実行）
 -- ログインしたユーザーだけがデータを読み書きできます（未ログインの人には何も見えません）。
 
 create extension if not exists pgcrypto;

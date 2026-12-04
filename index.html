@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>エンジニア案件管理</title>
+<title>AssignHub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-/* エンジニア案件管理 — スタイル
+/* AssignHub — スタイル
    IDEA: 測量図の凡例 — 月ごとの稼働を地図の等高線のように読む。
    PICTURE: 月別売上の棒グラフ(クリックで月切替)と、エンジニア別の当月稼働表。
    COLOUR and TYPE: 陸地#fbfbf2、海#bfe3ee、等高線ブラウン、インク#13242e、ルートのマゼンタを強調。Overpass 800の数字+Noto Sans JP。
@@ -136,7 +136,7 @@ tr.subt td{border-bottom:2px solid var(--line)}
 </head>
 <body>
 <div id="login" class="login"><form id="lf" class="lbox" novalidate>
-  <h1>エンジニア案件管理</h1>
+  <h1>AssignHub</h1>
   <p class="sub" id="lmsg" style="margin:0">メールアドレスとパスワードでログインしてください。</p>
   <label id="lEw">メールアドレス<input id="lE" type="email" autocomplete="username" inputmode="email"></label>
   <label id="lPw">パスワード<input id="lP" type="password" autocomplete="current-password"></label>
@@ -150,7 +150,7 @@ tr.subt td{border-bottom:2px solid var(--line)}
 <header class="band"><div class="wrap">
   <div class="me" style="justify-content:flex-end;margin-bottom:10px"><span id="meE"></span><button class="ghost" id="pw">パスワード変更</button><button class="ghost" id="logout">ログアウト</button></div>
   <div class="top">
-    <h1>エンジニア案件管理</h1>
+    <h1>AssignHub</h1>
     <div class="mon">
       <div class="seg" id="deptSeg" role="group" aria-label="部署で絞り込み"><button type="button" data-dept="all" aria-pressed="true">全体</button><button type="button" data-dept="OCA" aria-pressed="false">OCA</button><button type="button" data-dept="PP" aria-pressed="false">PP</button></div>
       <button class="ic" id="prev" aria-label="前の月">‹</button>
@@ -315,7 +315,7 @@ function vEng(){
 /* ---------- dialogs ---------- */
 let onSave=null;
 let nextToast=null;
-function openDlg(title,html,fn,okText){$('.dlg').classList.remove('wide');$('#ok').hidden=false;$('#ok').disabled=false;$('#dlgT').textContent=title;$('#fields').innerHTML=html;$('#ferr').textContent='';$('#ok').textContent=okText||'保存';onSave=fn;$('#ov').classList.add('show');setTimeout(()=>{const f=$('#fields input,#fields select');f&&f.focus()},30)}
+function openDlg(title,html,fn,okText){$('.dlg').classList.remove('wide');$('#ok').hidden=false;$('#ok').disabled=false;$('#dlgT').textContent=title;$('#fields').innerHTML=html;$('#ferr').textContent='';$('#ok').textContent=okText||'保存';onSave=fn;$('#ov').classList.add('show');setTimeout(()=>{if($('#fields').contains(document.activeElement))return;const f=$('#fields input,#fields select');f&&f.focus()},30)}
 function closeDlg(){$('#ov').classList.remove('show');onSave=null}
 const fld=(id,label,type,val,x)=>{x=x||{};return '<label'+(x.w?' class="w"':'')+'>'+label+(type==='textarea'?'<textarea id="'+id+'" rows="2">'+esc(val)+'</textarea>':'<input id="'+id+'" type="'+type+'" value="'+esc(val)+'"'+(x.ph?' placeholder="'+x.ph+'"':'')+(x.ac?' autocomplete="'+x.ac+'"':'')+(type==='number'?' min="0" step="1000" inputmode="numeric"':'')+'>')+'</label>'};
 function projDlg(p){
