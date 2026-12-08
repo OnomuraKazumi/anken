@@ -398,7 +398,14 @@ const z2h=v=>String(v??'').replace(/[０-９]/g,d=>String.fromCharCode(d.charCod
 const keyName=v=>z2h(v).replace(/\s+/g,'').toLowerCase();
 function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','||c==='\t'&&!t.includes(',')){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f!==''||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>String(x).trim()!==''))}
 function decodeBuf(buf){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf).replace(/^﻿/,'')}catch(_){return new TextDecoder('shift_jis').decode(buf)}}
-const normM=v=>{v=z2h(v);if(!v)return '';const m=v.match(/^(\d{4})\s*[-\/年.]\s*(\d{1,2})/);return m&&+m[2]>=1&&+m[2]<=12?m[1]+'-'+String(+m[2]).padStart(2,'0'):null};
+const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+const normM=v=>{v=z2h(v).replace(/／/g,'/').replace(/[－‐]/g,'-').replace(/．/g,'.');if(!v)return '';
+  const fmt=(y,mo)=>y>=2000&&y<=2100&&mo>=1&&mo<=12?y+'-'+String(mo).padStart(2,'0'):null;
+  let m=v.match(/^(\d{4})\s*[-\/年.]\s*(\d{1,2})/);if(m)return fmt(+m[1],+m[2]);
+  m=v.match(/^([A-Za-z]{3})[A-Za-z]*[-\s\/.,]+(\d{2}|\d{4})$/);if(m&&MON[m[1].toLowerCase()])return fmt(m[2].length===2?2000+(+m[2]):+m[2],MON[m[1].toLowerCase()]);
+  if(/^\d{5}(\.\d+)?$/.test(v)){const d=new Date(Date.UTC(1899,11,30)+Math.floor(+v)*864e5);return fmt(d.getUTCFullYear(),d.getUTCMonth()+1)}
+  m=v.match(/^(\d{4})(\d{2})$/);if(m)return fmt(+m[1],+m[2]);
+  return null};
 const normPrice=v=>{v=z2h(v).replace(/[¥￥,，\s円]/g,'');let mul=1;if(/万$/.test(v)){mul=10000;v=v.slice(0,-1)}if(!/^\d+(\.\d+)?$/.test(v))return null;const n=Math.round(Number(v)*mul);return n>0?n:null};
 const DEPT_NAMES=['部署','所属','部門','department','dept'];
 const normDept=v=>{v=z2h(v).replace(/[Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\s+/g,'').toUpperCase();return v===''?'':(DEPTS.includes(v)?v:null)};
@@ -414,7 +421,7 @@ function openImport(kind){
   openDlg(kind==='eng'?'エンジニアをCSVで一括登録':'案件をCSVで一括登録',
     '<div class="imp"><p class="sub" style="margin:0">1行目に見出し、2行目以降にデータを入れたCSVを選んでください。列：'+cols+'（*は必須）</p>'+
     (kind==='eng'?'<p class="sub" style="margin:0">部署は「OCA」か「PP」を入力してください。すでに登録されている氏名の行は、部署を更新します。</p>':'')+
-    (kind==='proj'?'<p class="sub" style="margin:0">「部署」はまだ登録されていないエンジニアを自動登録するときに使います（登録済みのエンジニアは、登録されている部署のままです）。月単価は「750000」「75万」どちらでもOK。月は「2026-04」「2026/4」「2026年4月」の形で入力できます。終了月が空欄なら継続中になります。</p>':'')+
+    (kind==='proj'?'<p class="sub" style="margin:0">「部署」はまだ登録されていないエンジニアを自動登録するときに使います（登録済みのエンジニアは、登録されている部署のままです）。月単価は「750000」「75万」どちらでもOK。月は「2026-04」「2026/4」「2026年4月」のほか、Excel が自動で変換した「Apr-26」や日付の形でも読み込めます。終了月が空欄なら継続中になります。</p>':'')+
     '<div class="row"><button type="button" class="ghost" data-a="'+(kind==='eng'?'tplE':'tplP')+'">テンプレートをダウンロード</button>'+
     (kind==='proj'?'<label style="display:flex;flex-direction:row;align-items:center;gap:8px;font-size:14px;color:inherit"><input type="checkbox" id="impAuto" checked style="width:20px;height:20px;min-height:auto">未登録のエンジニアは自動で登録する</label>':'')+'</div>'+
     '<input type="file" id="impF" accept=".csv,text/csv" aria-label="CSVファイル"><div id="impR"></div></div>',
