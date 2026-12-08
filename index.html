@@ -205,8 +205,8 @@ const cfg=window.APP_CONFIG||{};
 const configured=cfg.SUPABASE_URL&&/^https:\/\//.test(cfg.SUPABASE_URL)&&!/xxxxxxxx/.test(cfg.SUPABASE_URL)&&cfg.SUPABASE_ANON_KEY&&!/ここに/.test(cfg.SUPABASE_ANON_KEY);
 const sb=configured&&window.supabase?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
 const run=async p=>{const {data,error}=await p;if(error)throw error;return data};
-const toP=r=>({id:r.id,title:r.title,client:r.client,engineerId:r.engineer_id,price:r.price,start:r.start_month,end:r.end_month||'',note:r.note});
-const fromP=o=>({title:o.title,client:o.client,engineer_id:o.engineerId,price:o.price,start_month:o.start,end_month:o.end||null,note:o.note});
+const toP=r=>({id:r.id,title:r.title,engineerId:r.engineer_id,price:r.price,start:r.start_month,end:r.end_month||'',note:r.note});
+const fromP=o=>({title:o.title,engineer_id:o.engineerId,price:o.price,start_month:o.start,end_month:o.end||null,note:o.note});
 async function load(){
   $('#status').textContent='読み込み中…';
   try{
@@ -289,11 +289,11 @@ function vMonth(){
 }
 function vProjects(){
   const s=q.toLowerCase();
-  const list=P.filter(p=>{const st=status(p,cur)[0];return projIn(p,dept)&&(filt==='all'||(filt==='go'&&st==='稼働中')||(filt==='fut'&&st==='予定')||(filt==='end'&&st==='終了'))&&(!s||[p.title,p.client,engName(p.engineerId),p.note].join(' ').toLowerCase().includes(s))}).sort((a,b)=>(b.start||'').localeCompare(a.start||''));
-  return '<div class="tools"><input id="q" type="search" placeholder="案件名・顧客・担当で検索" aria-label="検索" style="flex:1 1 220px"><select id="flt" aria-label="状態"><option value="all">すべて</option><option value="go">'+esc(mShort(cur))+'に稼働中</option><option value="fut">予定</option><option value="end">終了</option></select><button class="ghost" data-a="impP">CSV一括登録</button>'+add('newP')+'</div>'+
+  const list=P.filter(p=>{const st=status(p,cur)[0];return projIn(p,dept)&&(filt==='all'||(filt==='go'&&st==='稼働中')||(filt==='fut'&&st==='予定')||(filt==='end'&&st==='終了'))&&(!s||[p.title,engName(p.engineerId),p.note].join(' ').toLowerCase().includes(s))}).sort((a,b)=>(b.start||'').localeCompare(a.start||''));
+  return '<div class="tools"><input id="q" type="search" placeholder="案件名・担当で検索" aria-label="検索" style="flex:1 1 220px"><select id="flt" aria-label="状態"><option value="all">すべて</option><option value="go">'+esc(mShort(cur))+'に稼働中</option><option value="fut">予定</option><option value="end">終了</option></select><button class="ghost" data-a="impP">CSV一括登録</button>'+add('newP')+'</div>'+
   (dept!=='all'?'<p class="note" style="margin:0 0 10px">'+dtag(dept)+' のエンジニアが担当する案件のみ表示中</p>':'')+
-  (list.length?'<table class="stack"><thead><tr><th>案件名</th><th>顧客</th><th>担当</th><th>部署</th><th class="r">月単価</th><th>期間</th><th>状態</th><th></th></tr></thead><tbody>'+
-  list.map(p=>{const st=status(p,cur),e=engOf(p.engineerId);return '<tr><td><b>'+esc(p.title)+'</b>'+(p.note?'<div class="sub">'+esc(p.note)+'</div>':'')+'</td><td>'+esc(p.client)+'</td><td>'+esc(engName(p.engineerId))+'</td><td>'+dtag(e&&e.dept)+'</td><td class="r num">'+esc(yen(p.price))+'</td><td class="num">'+esc(p.start)+' 〜 '+esc(p.end||'継続')+'</td><td><span class="tag '+st[1]+'">'+st[0]+'</span></td><td><div class="act"><button class="ghost" data-a="editP" data-id="'+esc(p.id)+'">編集</button><button class="ghost" data-a="delP" data-id="'+esc(p.id)+'">削除</button></div></td></tr>'}).join('')+'</tbody></table>':'<div class="empty">該当する案件はありません。</div>')+
+  (list.length?'<table class="stack"><thead><tr><th>案件名</th><th>担当</th><th>部署</th><th class="r">月単価</th><th>期間</th><th>状態</th><th></th></tr></thead><tbody>'+
+  list.map(p=>{const st=status(p,cur),e=engOf(p.engineerId);return '<tr><td><b>'+esc(p.title)+'</b>'+(p.note?'<div class="sub">'+esc(p.note)+'</div>':'')+'</td><td>'+esc(engName(p.engineerId))+'</td><td>'+dtag(e&&e.dept)+'</td><td class="r num">'+esc(yen(p.price))+'</td><td class="num">'+esc(p.start)+' 〜 '+esc(p.end||'継続')+'</td><td><span class="tag '+st[1]+'">'+st[0]+'</span></td><td><div class="act"><button class="ghost" data-a="editP" data-id="'+esc(p.id)+'">編集</button><button class="ghost" data-a="delP" data-id="'+esc(p.id)+'">削除</button></div></td></tr>'}).join('')+'</tbody></table>':'<div class="empty">該当する案件はありません。</div>')+
   '<p class="note">状態は表示中の月（'+esc(mLabel(cur))+'）を基準に判定します。終了月が空欄の案件は継続中として毎月計上されます。部署は担当エンジニアの部署です。</p>';
 }
 function vAcct(){
@@ -322,11 +322,11 @@ function projDlg(p){
   if(!E.length){toast('先にエンジニアを登録してください');return}
   p=p||{start:cur,engineerId:(E.find(e=>engIn(e,dept))||E[0]).id};
   openDlg(p.id?'案件を編集':'案件を登録',
-    fld('fT','案件名 *','text',p.title,{w:1})+fld('fC','顧客','text',p.client)+
-    '<label>担当エンジニア *<select id="fE">'+DEPTS.map(d=>{const es=E.filter(e=>e.dept===d);return es.length?'<optgroup label="'+d+'">'+es.map(e=>'<option value="'+esc(e.id)+'"'+(e.id===p.engineerId?' selected':'')+'>'+esc(e.name)+'</option>').join('')+'</optgroup>':''}).join('')+'</select></label>'+
+    fld('fT','案件名 *','text',p.title,{w:1})+
+    '<label class="w">担当エンジニア *<select id="fE">'+DEPTS.map(d=>{const es=E.filter(e=>e.dept===d);return es.length?'<optgroup label="'+d+'">'+es.map(e=>'<option value="'+esc(e.id)+'"'+(e.id===p.engineerId?' selected':'')+'>'+esc(e.name)+'</option>').join('')+'</optgroup>':''}).join('')+'</select></label>'+
     fld('fP','月単価（円）*','number',p.price,{w:1,ph:'例: 750000'})+fld('fS','開始月 *','month',p.start,{ph:'YYYY-MM'})+fld('fN','終了月（空欄=継続中）','month',p.end,{ph:'YYYY-MM'})+fld('fM','備考','textarea',p.note,{w:1}),
     async()=>{
-      const o={title:$('#fT').value.trim(),client:$('#fC').value.trim(),engineerId:$('#fE').value,price:Math.round(+$('#fP').value),start:$('#fS').value.trim(),end:$('#fN').value.trim(),note:$('#fM').value.trim()};
+      const o={title:$('#fT').value.trim(),engineerId:$('#fE').value,price:Math.round(+$('#fP').value),start:$('#fS').value.trim(),end:$('#fN').value.trim(),note:$('#fM').value.trim()};
       if(!o.title)return '案件名を入力してください';
       if(!(o.price>0))return '月単価を正しく入力してください';
       if(!okM(o.start))return '開始月を YYYY-MM 形式で入力してください';
@@ -410,9 +410,9 @@ const normPrice=v=>{v=z2h(v).replace(/[¥￥,，\s円]/g,'');let mul=1;if(/万$/
 const DEPT_NAMES=['部署','所属','部門','department','dept'];
 const normDept=v=>{v=z2h(v).replace(/[Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\s+/g,'').toUpperCase();return v===''?'':(DEPTS.includes(v)?v:null)};
 const COLS={eng:[['name','氏名',['氏名','名前','エンジニア','エンジニア名','name'],1],['dept','部署',DEPT_NAMES,1]],
-  proj:[['title','案件名',['案件名','案件','title'],1],['client','顧客',['顧客','顧客名','クライアント','取引先','client'],0],['eng','担当エンジニア',['担当エンジニア','担当','担当者','エンジニア','氏名','engineer'],1],['dept','部署',DEPT_NAMES,0],['price','月単価',['月単価','単価','月額','金額','price'],1],['start','開始月',['開始月','開始','start'],1],['end','終了月',['終了月','終了','end'],0],['note','備考',['備考','メモ','note'],0]]};
+  proj:[['title','案件名',['案件名','案件','title'],1],['eng','担当エンジニア',['担当エンジニア','担当','担当者','エンジニア','氏名','engineer'],1],['dept','部署',DEPT_NAMES,0],['price','月単価',['月単価','単価','月額','金額','price'],1],['start','開始月',['開始月','開始','start'],1],['end','終了月',['終了月','終了','end'],0],['note','備考',['備考','メモ','note'],0]]};
 const TPL={eng:[['氏名','部署'],['山田 太郎','OCA'],['佐々木 花子','PP']],
-  proj:[['案件名','顧客','担当エンジニア','部署','月単価','開始月','終了月','備考'],['基幹システム改修','A商事','山田 太郎','OCA','750000','2026-04','',''],['ECサイト保守','B物産','佐々木 花子','PP','300000','2026-10','2027-03','週2日']]};
+  proj:[['案件名','担当エンジニア','部署','月単価','開始月','終了月','備考'],['基幹システム改修','山田 太郎','OCA','750000','2026-04','',''],['ECサイト保守','佐々木 花子','PP','300000','2026-10','2027-03','週2日']]};
 function downloadTpl(kind){const csv='﻿'+TPL[kind].map(r=>r.map(v=>'"'+v+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const l=document.createElement('a');l.href=url;l.download=(kind==='eng'?'エンジニア':'案件')+'_一括登録テンプレート.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 let imp=null;
 function openImport(kind){
@@ -449,7 +449,7 @@ function checkImport(text){
         if(ch.length){o.upd=ex.id;o.updText=ch.join('、')}else o.skip='登録済み・変更なし'}
       seen.add(keyName(o.name));
     }else{
-      o.title=g(r,'title');o.client=g(r,'client');o.eng=g(r,'eng');o.dept=normDept(g(r,'dept'));o.priceRaw=g(r,'price');o.price=normPrice(o.priceRaw);o.start=normM(g(r,'start'));o.end=normM(g(r,'end'));o.note=g(r,'note');
+      o.title=g(r,'title');o.eng=g(r,'eng');o.dept=normDept(g(r,'dept'));o.priceRaw=g(r,'price');o.price=normPrice(o.priceRaw);o.start=normM(g(r,'start'));o.end=normM(g(r,'end'));o.note=g(r,'note');
       o.show=o.title+' / '+o.eng+' / '+(o.price?yen(o.price):o.priceRaw)+' / '+(o.start||g(r,'start'))+'〜'+(o.end===''?'継続':(o.end||g(r,'end')));
       const e=engBy.get(keyName(o.eng));o.engineerId=e?e.id:null;
       const errs=[];
@@ -498,7 +498,7 @@ async function runImport(){
     const need=[...new Map(go.filter(o=>o.newEng).map(o=>[keyName(o.eng),{name:o.eng,department:o.dept}])).values()];
     const idBy=new Map(E.map(e=>[keyName(e.name),e.id]));
     if(need.length){const made=await run(sb.from('engineers').insert(need.map(n=>({name:n.name,department:n.department}))).select('id,name'));made.forEach(m=>idBy.set(keyName(m.name),m.id))}
-    const rows=go.map(o=>({title:o.title,client:o.client,engineer_id:idBy.get(keyName(o.eng)),price:o.price,start_month:o.start,end_month:o.end||null,note:o.note}));
+    const rows=go.map(o=>({title:o.title,engineer_id:idBy.get(keyName(o.eng)),price:o.price,start_month:o.start,end_month:o.end||null,note:o.note}));
     for(let i=0;i<rows.length;i+=500)await run(sb.from('projects').insert(rows.slice(i,i+500)));
   }
   nextToast=go.length+'件を'+(imp.kind==='eng'&&go.every(o=>o.upd)?'更新':'登録')+'しました';imp=null;impText='';await load();
