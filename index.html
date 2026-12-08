@@ -211,14 +211,14 @@ async function load(){
   $('#status').textContent='読み込み中…';
   try{
     const [e,p]=await Promise.all([run(sb.from('engineers').select('*').order('name')),run(sb.from('projects').select('*'))]);
-    E=e.map(x=>({id:x.id,name:x.name,role:x.role,dept:x.department||''}));P=p.map(toP);
+    E=e.map(x=>({id:x.id,name:x.name,dept:x.department||''}));P=p.map(toP);
     if(isAdmin)A=await run(sb.from('allowed_emails').select('*').order('created_at'));
     $('#status').textContent='最終更新 '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+'（ほかの人の変更は、画面を開き直すと反映されます）';
   }catch(err){$('#status').textContent='データを読み込めませんでした：'+(err.message||err)}
   render();
 }
 async function save(col,id,o){
-  const row=col==='projects'?fromP(o):{name:o.name,role:o.role,department:o.dept};
+  const row=col==='projects'?fromP(o):{name:o.name,department:o.dept};
   if(id)await run(sb.from(col).update(row).eq('id',id));else await run(sb.from(col).insert(row));
   await load();
 }
@@ -280,7 +280,7 @@ function vMonth(){
   for(const [d,rows] of all){
     const st=rows.reduce((a,x)=>a+x.s,0),ct=rows.reduce((a,x)=>a+x.ps.length,0);gt+=st;gc+=ct;
     body+='<tr class="grp"><td colspan="4" data-l="">'+dtag(d)+' <span class="sub">'+rows.length+'名</span></td></tr>'+
-    (rows.length?rows.map(x=>'<tr><td class="who"><b>'+esc(x.e.name)+'</b><small>'+esc(x.e.role)+'</small></td><td><span class="cnt num">'+x.ps.length+'</span>'+(x.ps.length?'<div class="dots">'+x.ps.map(()=>'<span></span>').join('')+'</div>':' <span class="tag">待機</span>')+'</td><td><div class="pj">'+(x.ps.map(p=>'<span>'+esc(p.title)+' <span class="sub num">'+esc(man(p.price))+'</span></span>').join('')||'<span class="sub">—</span>')+'</div></td><td class="r"><b class="num">'+esc(yen(x.s))+'</b><div class="meter"><i style="width:'+(x.s/mx*100)+'%"></i></div></td></tr>').join(''):'<tr><td colspan="4" class="sub" data-l="">この部署のエンジニアはまだいません</td></tr>')+
+    (rows.length?rows.map(x=>'<tr><td class="who"><b>'+esc(x.e.name)+'</b></td><td><span class="cnt num">'+x.ps.length+'</span>'+(x.ps.length?'<div class="dots">'+x.ps.map(()=>'<span></span>').join('')+'</div>':' <span class="tag">待機</span>')+'</td><td><div class="pj">'+(x.ps.map(p=>'<span>'+esc(p.title)+' <span class="sub num">'+esc(man(p.price))+'</span></span>').join('')||'<span class="sub">—</span>')+'</div></td><td class="r"><b class="num">'+esc(yen(x.s))+'</b><div class="meter"><i style="width:'+(x.s/mx*100)+'%"></i></div></td></tr>').join(''):'<tr><td colspan="4" class="sub" data-l="">この部署のエンジニアはまだいません</td></tr>')+
     (groups.length>1?'<tr class="subt"><td><b>'+d+' 小計</b></td><td><b class="num">'+ct+'件</b></td><td></td><td class="r"><b class="num">'+esc(yen(st))+'</b></td></tr>':'');
   }
   return '<div class="tools"><b>'+esc(mLabel(cur))+'の稼働状況（'+deptLabel(dept)+'）</b><span class="sp"></span><button class="ghost" data-a="csv">CSVをダウンロード</button>'+add('newP')+'</div>'+
@@ -309,7 +309,7 @@ function vEng(){
   const list=E.filter(e=>engIn(e,dept)).sort((a,b)=>DEPTS.indexOf(a.dept)-DEPTS.indexOf(b.dept)||a.name.localeCompare(b.name,'ja'));
   return '<div class="tools"><b>直近6か月の案件数推移（'+deptLabel(dept)+'）</b><span class="sp"></span><button class="ghost" data-a="impE">CSV一括登録</button>'+add('newE')+'</div>'+
   (list.length?'<div class="scroll"><table class="mx"><thead><tr><th>エンジニア</th><th>部署</th>'+ms.map(m=>'<th style="text-align:center">'+esc(mShort(m))+'</th>').join('')+'<th class="r">6か月売上</th><th></th></tr></thead><tbody>'+
-  list.map(e=>{const mine=P.filter(p=>p.engineerId===e.id);let sum=0;return '<tr><td class="who"><b>'+esc(e.name)+'</b><small>'+esc(e.role)+'</small></td><td>'+dtag(e.dept)+'</td>'+ms.map(m=>{const ps=mine.filter(p=>active(p,m));sum+=sumP(ps);const n=ps.length;return '<td class="c num"><span style="background:color-mix(in srgb,var(--brown) '+Math.min(n*22,70)+'%,transparent)">'+n+'</span></td>'}).join('')+'<td class="r num">'+esc(man(sum))+'円</td><td><div class="act"><button class="ghost" data-a="editE" data-id="'+esc(e.id)+'">編集</button><button class="ghost" data-a="delE" data-id="'+esc(e.id)+'">削除</button></div></td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">'+deptLabel(dept)+' のエンジニアはまだいません。</div>');
+  list.map(e=>{const mine=P.filter(p=>p.engineerId===e.id);let sum=0;return '<tr><td class="who"><b>'+esc(e.name)+'</b></td><td>'+dtag(e.dept)+'</td>'+ms.map(m=>{const ps=mine.filter(p=>active(p,m));sum+=sumP(ps);const n=ps.length;return '<td class="c num"><span style="background:color-mix(in srgb,var(--brown) '+Math.min(n*22,70)+'%,transparent)">'+n+'</span></td>'}).join('')+'<td class="r num">'+esc(man(sum))+'円</td><td><div class="act"><button class="ghost" data-a="editE" data-id="'+esc(e.id)+'">編集</button><button class="ghost" data-a="delE" data-id="'+esc(e.id)+'">削除</button></div></td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">'+deptLabel(dept)+' のエンジニアはまだいません。</div>');
 }
 
 /* ---------- dialogs ---------- */
@@ -339,9 +339,8 @@ function engDlg(e){
   e=e||{};
   const dv=e.id?e.dept:(dept==='all'?'':dept);
   openDlg(e.id?'エンジニアを編集':'エンジニアを登録',fld('fNm','氏名 *','text',e.name,{w:1})+
-    '<label class="w">部署 *<select id="fD"><option value="">選択してください</option>'+DEPTS.map(d=>'<option value="'+d+'"'+(d===dv?' selected':'')+'>'+d+'</option>').join('')+'</select></label>'+
-    fld('fR','役割・スキル','text',e.role,{w:1,ph:'例: バックエンド / Go'}),
-    async()=>{const o={name:$('#fNm').value.trim(),role:$('#fR').value.trim(),dept:$('#fD').value};if(!o.name)return '氏名を入力してください';if(!DEPTS.includes(o.dept))return '部署を選択してください';await save('engineers',e.id,o)});
+    '<label class="w">部署 *<select id="fD"><option value="">選択してください</option>'+DEPTS.map(d=>'<option value="'+d+'"'+(d===dv?' selected':'')+'>'+d+'</option>').join('')+'</select></label>'+'',
+    async()=>{const o={name:$('#fNm').value.trim(),dept:$('#fD').value};if(!o.name)return '氏名を入力してください';if(!DEPTS.includes(o.dept))return '部署を選択してください';await save('engineers',e.id,o)});
 }
 function confirmDlg(msg,fn){openDlg('確認','<p class="w" style="margin:0">'+esc(msg)+'</p>',async()=>{const r=await fn();if(!r)nextToast='削除しました';return r},'削除する')}
 function pwDlg(title){
@@ -386,9 +385,9 @@ document.addEventListener('click',e=>{
   if(a==='delP'){const p=P.find(x=>x.id===id);confirmDlg('案件「'+p.title+'」を削除します。元に戻せません。',()=>remove('projects',id))}
   if(a==='delE'){const x=E.find(y=>y.id===id),n=P.filter(p=>p.engineerId===id).length;if(n){toast('担当案件が'+n+'件あるため削除できません');return}confirmDlg(x.name+' さんを削除します。',()=>remove('engineers',id))}
   if(a==='csv'){
-    const groups=dept==='all'?DEPTS:[dept],rows=[['部署','エンジニア','役割','案件数','案件','月売上']];let gt=0,gc=0;
-    for(const d of groups){const rs=monthRows(d);let st=0,ct=0;rs.forEach(x=>{rows.push([d,x.e.name,x.e.role||'',x.ps.length,x.ps.map(p=>p.title).join(' / '),x.s]);st+=x.s;ct+=x.ps.length});rows.push([d+' 小計','','',ct,'',st]);gt+=st;gc+=ct}
-    rows.push([dept==='all'?'全体 合計':dept+' 合計','','',gc,'',gt]);
+    const groups=dept==='all'?DEPTS:[dept],rows=[['部署','エンジニア','案件数','案件','月売上']];let gt=0,gc=0;
+    for(const d of groups){const rs=monthRows(d);let st=0,ct=0;rs.forEach(x=>{rows.push([d,x.e.name,x.ps.length,x.ps.map(p=>p.title).join(' / '),x.s]);st+=x.s;ct+=x.ps.length});rows.push([d+' 小計','',ct,'',st]);gt+=st;gc+=ct}
+    rows.push([dept==='all'?'全体 合計':dept+' 合計','',gc,'',gt]);
     const csv='﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const l=document.createElement('a');l.href=url;l.download='案件サマリ_'+cur+(dept==='all'?'':'_'+dept)+'.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
@@ -403,9 +402,9 @@ const normM=v=>{v=z2h(v);if(!v)return '';const m=v.match(/^(\d{4})\s*[-\/年.]\s
 const normPrice=v=>{v=z2h(v).replace(/[¥￥,，\s円]/g,'');let mul=1;if(/万$/.test(v)){mul=10000;v=v.slice(0,-1)}if(!/^\d+(\.\d+)?$/.test(v))return null;const n=Math.round(Number(v)*mul);return n>0?n:null};
 const DEPT_NAMES=['部署','所属','部門','department','dept'];
 const normDept=v=>{v=z2h(v).replace(/[Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\s+/g,'').toUpperCase();return v===''?'':(DEPTS.includes(v)?v:null)};
-const COLS={eng:[['name','氏名',['氏名','名前','エンジニア','エンジニア名','name'],1],['dept','部署',DEPT_NAMES,1],['role','役割・スキル',['役割','スキル','役割・スキル','role'],0]],
+const COLS={eng:[['name','氏名',['氏名','名前','エンジニア','エンジニア名','name'],1],['dept','部署',DEPT_NAMES,1]],
   proj:[['title','案件名',['案件名','案件','title'],1],['client','顧客',['顧客','顧客名','クライアント','取引先','client'],0],['eng','担当エンジニア',['担当エンジニア','担当','担当者','エンジニア','氏名','engineer'],1],['dept','部署',DEPT_NAMES,0],['price','月単価',['月単価','単価','月額','金額','price'],1],['start','開始月',['開始月','開始','start'],1],['end','終了月',['終了月','終了','end'],0],['note','備考',['備考','メモ','note'],0]]};
-const TPL={eng:[['氏名','部署','役割・スキル'],['山田 太郎','OCA','バックエンド / Java'],['佐々木 花子','PP','フロントエンド / Vue']],
+const TPL={eng:[['氏名','部署'],['山田 太郎','OCA'],['佐々木 花子','PP']],
   proj:[['案件名','顧客','担当エンジニア','部署','月単価','開始月','終了月','備考'],['基幹システム改修','A商事','山田 太郎','OCA','750000','2026-04','',''],['ECサイト保守','B物産','佐々木 花子','PP','300000','2026-10','2027-03','週2日']]};
 function downloadTpl(kind){const csv='﻿'+TPL[kind].map(r=>r.map(v=>'"'+v+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const l=document.createElement('a');l.href=url;l.download=(kind==='eng'?'エンジニア':'案件')+'_一括登録テンプレート.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 let imp=null;
@@ -414,7 +413,7 @@ function openImport(kind){
   const cols=COLS[kind].map(c=>'<code>'+c[1]+(c[3]?'*':'')+'</code>').join(' ');
   openDlg(kind==='eng'?'エンジニアをCSVで一括登録':'案件をCSVで一括登録',
     '<div class="imp"><p class="sub" style="margin:0">1行目に見出し、2行目以降にデータを入れたCSVを選んでください。列：'+cols+'（*は必須）</p>'+
-    (kind==='eng'?'<p class="sub" style="margin:0">部署は「OCA」か「PP」を入力してください。すでに登録されている氏名の行は、部署・役割・スキルを更新します。</p>':'')+
+    (kind==='eng'?'<p class="sub" style="margin:0">部署は「OCA」か「PP」を入力してください。すでに登録されている氏名の行は、部署を更新します。</p>':'')+
     (kind==='proj'?'<p class="sub" style="margin:0">「部署」はまだ登録されていないエンジニアを自動登録するときに使います（登録済みのエンジニアは、登録されている部署のままです）。月単価は「750000」「75万」どちらでもOK。月は「2026-04」「2026/4」「2026年4月」の形で入力できます。終了月が空欄なら継続中になります。</p>':'')+
     '<div class="row"><button type="button" class="ghost" data-a="'+(kind==='eng'?'tplE':'tplP')+'">テンプレートをダウンロード</button>'+
     (kind==='proj'?'<label style="display:flex;flex-direction:row;align-items:center;gap:8px;font-size:14px;color:inherit"><input type="checkbox" id="impAuto" checked style="width:20px;height:20px;min-height:auto">未登録のエンジニアは自動で登録する</label>':'')+'</div>'+
@@ -433,13 +432,13 @@ function checkImport(text){
   for(let i=1;i<rows.length;i++){
     const r=rows[i],o={line:i+1};
     if(k==='eng'){
-      o.name=g(r,'name');o.role=g(r,'role');o.dept=normDept(g(r,'dept'));o.show=o.name+' / '+(o.dept||g(r,'dept')||'部署なし')+(o.role?' / '+o.role:'');
+      o.name=g(r,'name');o.dept=normDept(g(r,'dept'));o.show=o.name+' / '+(o.dept||g(r,'dept')||'部署なし');
       const ex=engBy.get(keyName(o.name));
       if(!o.name)o.err='氏名が空欄です';
       else if(o.dept==='')o.err='部署が空欄です（OCA か PP）';
       else if(o.dept===null)o.err='部署は OCA か PP を入力してください';
       else if(seen.has(keyName(o.name)))o.skip='ファイル内で重複';
-      else if(ex){const ch=[];if(ex.dept!==o.dept)ch.push('部署 '+(ex.dept||'未設定')+'→'+o.dept);if(o.role&&o.role!==ex.role)ch.push('役割を更新');
+      else if(ex){const ch=[];if(ex.dept!==o.dept)ch.push('部署 '+(ex.dept||'未設定')+'→'+o.dept);
         if(ch.length){o.upd=ex.id;o.updText=ch.join('、')}else o.skip='登録済み・変更なし'}
       seen.add(keyName(o.name));
     }else{
@@ -486,12 +485,12 @@ async function runImport(){
   const go=imp.rows.filter(o=>!o.err&&!o.skip);
   if(imp.kind==='eng'){
     const ins=go.filter(o=>!o.upd),ups=go.filter(o=>o.upd);
-    for(let i=0;i<ins.length;i+=500)await run(sb.from('engineers').insert(ins.slice(i,i+500).map(o=>({name:o.name,role:o.role,department:o.dept}))));
-    for(const o of ups){const row={department:o.dept};if(o.role)row.role=o.role;await run(sb.from('engineers').update(row).eq('id',o.upd))}
+    for(let i=0;i<ins.length;i+=500)await run(sb.from('engineers').insert(ins.slice(i,i+500).map(o=>({name:o.name,department:o.dept}))));
+    for(const o of ups){const row={department:o.dept};await run(sb.from('engineers').update(row).eq('id',o.upd))}
   }else{
     const need=[...new Map(go.filter(o=>o.newEng).map(o=>[keyName(o.eng),{name:o.eng,department:o.dept}])).values()];
     const idBy=new Map(E.map(e=>[keyName(e.name),e.id]));
-    if(need.length){const made=await run(sb.from('engineers').insert(need.map(n=>({name:n.name,role:'',department:n.department}))).select('id,name'));made.forEach(m=>idBy.set(keyName(m.name),m.id))}
+    if(need.length){const made=await run(sb.from('engineers').insert(need.map(n=>({name:n.name,department:n.department}))).select('id,name'));made.forEach(m=>idBy.set(keyName(m.name),m.id))}
     const rows=go.map(o=>({title:o.title,client:o.client,engineer_id:idBy.get(keyName(o.eng)),price:o.price,start_month:o.start,end_month:o.end||null,note:o.note}));
     for(let i=0;i<rows.length;i+=500)await run(sb.from('projects').insert(rows.slice(i,i+500)));
   }
